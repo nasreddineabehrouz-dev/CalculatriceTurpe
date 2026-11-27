@@ -1,0 +1,1238 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Calculateur TURPE · acheminement</title>
+<style>
+:root{
+  --anth:#2b3038; --bg:#f2f4f7; --panel:#ffffff; --ink:#1d232b; --muted:#5d6874; --line:#dde2e8;
+  --accent:#0f5bd0; --accent-ink:#ffffff; --teal:#00928f; --teal-bg:#dff4f3;
+  --good:#0b7a55; --good-bg:#dff3ea; --warn:#8a5a00; --warn-bg:#fbeccb; --bad:#b3262a;
+  --f-body:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; --f-mono:"Segoe UI",system-ui,Arial,sans-serif; --f-head:"Segoe UI Semibold","Segoe UI",system-ui,Arial,sans-serif;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);padding-inline:16px;padding-block:20px 40px}
+*{box-sizing:border-box}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px}
+h1{font-family:var(--f-head);font-size:1.7rem;margin:0;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:500 .85rem var(--f-body);padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0;font-weight:600}
+label{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select{font:400 .95rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.cls{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px 8px;align-items:center}
+.cls .hd{font-size:.72rem;color:var(--muted)}
+.cls .nm{font:500 .85rem var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:.75rem;color:var(--muted);line-height:1.45;margin:0}
+.chip{display:inline-block;font-size:.7rem;padding:2px 7px;border-radius:99px;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.big{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.big .k{font-size:.75rem;color:var(--muted);display:block}
+.big .v{font:500 1.9rem var(--f-mono);font-variant-numeric:tabular-nums}
+.big .v.sm{font-size:1.25rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td{font-family:var(--f-mono)}
+tr.best td{background:var(--good-bg);color:var(--good);font-weight:500}
+tr.best td:first-child::after{content:" • moins cher";font-family:var(--f-body);font-size:.7rem}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:8px 10px;font-size:.8rem}
+.inv input{width:110px;text-align:right}
+.ok{color:var(--good)} .ko{color:var(--bad);font-weight:500}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt .cls{grid-column:1/-1}
+.sw label{flex-direction:row}
+.tag{display:inline-block;font:600 .7rem var(--f-body);padding:2px 7px;border-radius:99px}
+.tag.ok{background:var(--good-bg);color:var(--good)} .tag.a{background:var(--warn-bg);color:var(--warn)} .tag.b{background:var(--warn-bg);color:var(--bad)} .tag.nd{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+tr.win td{background:var(--good-bg);color:var(--good);font-weight:500}
+.sw{display:flex;gap:8px;align-items:center;font-size:.82rem}
+.sw input{width:auto}
+label.sw{flex-direction:row;align-items:flex-start}
+table.detail td:nth-child(2){white-space:nowrap;font-size:.78rem}
+.detail td:first-child{font-family:var(--f-body)}
+td:first-child{font-family:var(--f-body)}
+tr.tot td{font-weight:600}
+tr.sec td{font:600 .78rem var(--f-body);color:var(--ink);background:var(--bg);padding-block:6px}
+tr.na td{color:var(--muted);font-family:var(--f-body);font-size:.78rem;white-space:normal;text-align:left}
+.modes button{flex:1}
+[hidden]{display:none!important}
+.grid .panel .row2{grid-template-columns:1fr}
+#psblock,#dep{display:flex;flex-direction:column;gap:14px}
+#dep:empty{display:none}
+.hint{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+body{padding-inline:0;padding-block:0 40px;font-size:14px}
+input,select{font:400 .95rem var(--f-body);font-variant-numeric:tabular-nums}
+.topbar{background:linear-gradient(100deg,var(--anth) 0%,#1f3a5f 70%,#16506e 100%);color:#fff;padding:18px 16px 16px}
+.topbar .in{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.topbar h1{color:#fff;font-size:1.5rem;font-weight:600}
+.topbar .sub{color:#c9d3df;margin:2px 0 0}
+.segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{font:inherit;text-align:left;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.seg b{font-size:1rem;font-weight:600}.seg span{font-size:.78rem;color:#c9d3df}
+.seg[aria-pressed="true"]{background:#fff;color:var(--anth);border-color:#fff}.seg[aria-pressed="true"] span{color:var(--muted)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;color:#c9d3df}
+.ex button{font:inherit;font-size:.78rem;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:99px;padding:4px 11px;cursor:pointer}
+.ex button:hover{background:rgba(255,255,255,.14)}
+.wrap{max-width:1280px;padding:16px 16px 0}
+.grid{grid-template-columns:minmax(0,400px) minmax(0,1fr)}
+@media (max-width:860px){.segs{grid-template-columns:1fr}.grid{grid-template-columns:minmax(0,1fr)}}
+.step{display:flex;align-items:center;gap:9px;color:var(--ink);text-transform:none;letter-spacing:0;font-size:.98rem;font-weight:600}
+.step b{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.stepbox{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.stepbox:last-of-type{border-bottom:0}
+label{color:var(--ink);font-weight:500}
+label .hint2{font-weight:400;color:var(--muted)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fixmsg{font-size:.78rem;color:var(--muted);background:var(--bg);border-radius:6px;padding:7px 10px;margin:0}
+details.adv{border:1px solid var(--line);border-radius:8px;padding:0}
+details.adv>summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:.9rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.adv>summary::after{content:"+";color:var(--accent);font-size:1.2rem;line-height:1}
+details.adv[open]>summary::after{content:"–"}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>.body{padding:0 12px 12px;display:flex;flex-direction:column;gap:12px}
+.ctx{font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.ctx span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.verdict{border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:var(--teal-bg);color:#064e4c}
+.verdict.ko2{background:var(--warn-bg);color:var(--warn)}
+.verdict .ic{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.verdict.ko2 .ic{background:var(--warn);}
+.verdict .t{font-weight:600;font-size:1.02rem}.verdict .s{font-size:.84rem;margin-top:2px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.big>div{background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.big .k{font-size:.74rem}.big .v{font:600 1.55rem var(--f-body)}.big .v.sm{font-size:1.2rem}
+.big>div:first-child{background:var(--anth);color:#fff}.big>div:first-child .k{color:#c9d3df}
+#cmp th,#cmp td{padding:8px 8px;white-space:normal}
+#cmp td:last-child,#cmp th:last-child{font-weight:700}
+#cmp tr.best td{background:var(--teal-bg);color:#064e4c}
+.tabbar{display:flex;gap:4px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.tabbar button{font:inherit;font-weight:600;font-size:.88rem;border:0;background:transparent;color:var(--muted);padding:9px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabbar button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabpane{display:flex;flex-direction:column;gap:12px}
+.tabpane>#optpanel{border:0;padding:0}
+table.detail td,#det td{white-space:normal}
+.foot{font-size:.78rem}
+.foot summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.chip{background:var(--teal-bg);color:var(--teal)}
+.rq{color:var(--bad);font-weight:700}
+.legend{font-size:.78rem;color:var(--muted);margin:0;background:var(--bg);border-radius:6px;padding:7px 10px}
+input.bad,select.bad{border-color:var(--bad);background:#fdeeee;box-shadow:0 0 0 1px var(--bad)}
+.todo{border:1.5px dashed var(--accent);background:#eef4fd;border-radius:10px;padding:14px 16px}
+.todo .t{font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.todo .cnt{font-weight:600;color:var(--accent);font-size:.82rem}
+.todo ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.todo li a{color:var(--ink);text-decoration:none;display:flex;gap:8px;line-height:1.35}
+.todo li a::before{content:"○";color:var(--accent);flex:none}
+.todo li a:hover{text-decoration:underline}
+.todo .sub{color:var(--muted);font-size:.82rem}
+.tabpane .todo{margin-top:6px}
+.yearbtn{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;padding:7px 10px;cursor:pointer;align-self:flex-start}
+.yearbtn:hover{background:#eef4fd}
+  tr.clk{cursor:pointer}
+  tr.clk td:first-child::before{content:"\203A";color:var(--accent);font-weight:700;margin-right:6px}
+  tr.clk:hover td{background:#eef4fd}
+  tr.clk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  tr.clk.sel td{background:var(--teal-bg);color:#064e4c}
+  tr.clk.sel td:first-child::before{content:"\2304"}
+  .dcbox{border:1px solid var(--teal);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .dc-hd{background:linear-gradient(100deg,var(--anth) 0%,#1f3a5f 70%,#16506e 100%);color:#fff;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.85rem}
+  .dc-hd button{font:inherit;font-size:.78rem;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:3px 11px;cursor:pointer}
+  .dc-hd button:hover{background:rgba(255,255,255,.16)}
+  .dc-bd{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .dc-bd h3{margin:0;font-size:1rem;color:var(--anth)}
+  .dc-in{margin:0;font-size:.8rem;color:var(--muted)}
+  .dc-st{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;line-height:1.5}
+  .dc-st li::marker{color:var(--accent);font-weight:700}
+  .dc-res{background:var(--teal-bg);color:#064e4c;border-radius:8px;padding:9px 12px;font-size:1rem;font-weight:500}
+  .dc-note{margin:0;font-size:.72rem;color:var(--muted)}
+  table.dc-t{margin-top:6px;font-size:.8rem}
+  table.dc-t td{white-space:normal}
+  table.dc-t tr.tot td{border-top:2px solid var(--line)}
+.ctx:empty,#big:empty,#alert:empty,.note:empty,.tw:has(> table:empty){display:none}
+</style>
+<div class="topbar"><div class="in">
+  <div>
+    <h1>Calculateur TURPE · acheminement d'électricité</h1>
+    <p class="sub">Abonnement et acheminement d'une période de facturation ou d'une année · TURPE 6 (depuis 01/08/2022) et TURPE 7</p>
+  </div>
+  <div class="segs" role="group" aria-label="Type de site">
+    <button class="seg" id="t-C5" aria-pressed="true"><b>C5</b><span>Petits sites · BT ≤ 36 kVA</span></button>
+    <button class="seg" id="t-C4" aria-pressed="false"><b>C4</b><span>Sites moyens · BT &gt; 36 kVA</span></button>
+    <button class="seg" id="t-C2" aria-pressed="false"><b>C2</b><span>Gros sites · HTA</span></button>
+  </div>
+  <div class="ex"><button id="p-reset" type="button">Tout effacer</button><span>Les champs marqués d'un <b style="color:#ffb4b4">*</b> sont obligatoires.</span></div>
+</div></div>
+<div class="wrap">
+<div class="grid">
+  <section class="panel left" aria-label="Saisie">
+    <div class="stepbox">
+      <p class="legend"><span class="rq">*</span> champ obligatoire. Les autres champs sont facultatifs ou préremplis avec une valeur de référence.</p>
+      <h2 class="step"><b>1</b> Période facturée</h2>
+      <label for="period"><span>Raccourci : mois entier <span class="hint2">facultatif</span></span><input id="period" type="month"></label>
+      <div class="mini">
+        <label for="pfrom"><span>Du <span class="rq">*</span></span><input id="pfrom" type="date"></label>
+        <label for="pto"><span>Au (inclus) <span class="rq">*</span></span><input id="pto" type="date"></label>
+      </div>
+      <button type="button" id="p-year" class="yearbtn" title="Étend la période à 12 mois à partir de la date de début (01/08/2026 si elle est vide) et affiche le coût par mois">Année complète (12 mois)</button>
+      <p class="note" id="pnote"></p>
+      <div id="splitrow" hidden><label for="esplit"><span>Part de l'énergie sur la 1re partie de la période (%) <span class="hint2">facultatif</span></span><input id="esplit" type="number" min="0" max="100" step="1"></label><p class="note" id="splitnote"></p></div>
+    </div>
+    <div class="stepbox">
+      <h2 class="step"><b>2</b> Contrat et option tarifaire</h2>
+      <div class="mini">
+        <label for="ctr"><span>Contrat <span class="rq">*</span></span><select id="ctr"><option value="">— Choisir —</option><option value="CU">Contrat unique</option><option value="CARD">CARD</option></select></label>
+        <label for="fta"><span>Option actuelle (FTA) <span class="rq">*</span></span><select id="fta"></select></label>
+      </div>
+      <p class="note" id="ftadesc"></p>
+    </div>
+    <div class="stepbox">
+      <h2 class="step"><b>3</b> Puissances et consommations</h2>
+      <div id="psblock"></div>
+      <div id="dep"></div>
+    </div>
+    <details class="adv">
+      <summary>Options avancées (grille, part fixe, prorata, accise)</summary>
+      <div class="body">
+        <label for="grille">Grille tarifaire
+          <select id="grille"><option value="auto">Automatique selon les dates (TURPE 6 ou 7)</option><option value="t7">TURPE 7 · depuis le 01/08/2026</option><option value="t25">TURPE 7 · 01/08/2025 au 31/07/2026</option><option value="t6c">TURPE 6 · 01/02/2025 au 31/07/2025 (CRE 2025-08)</option><option value="t6b">TURPE 6 · 01/11/2024 au 31/01/2025 (CRE 2024-122)</option><option value="t6">TURPE 6 · 01/08/2023 au 31/10/2024 (brochure Enedis)</option><option value="t6a">TURPE 6 · 01/08/2022 au 31/07/2023 (brochure Enedis)</option><option value="old">Anciens codes</option></select>
+        </label>
+        <label for="fmode"><span>Part fixe de la facture <span class="hint2">(gestion, comptage, soutirage fixe, CTA)</span></span>
+          <select id="fmode"><option value="echu">Échue : même période que l'énergie</option><option value="echoir">À échoir : période suivante, payée d'avance (cas C5)</option><option value="reprise">Reprise + échu + à échoir (cas C4)</option></select></label>
+        <div id="fixrow" hidden>
+          <div class="mini" id="reprow"><label for="rfrom"><span>Reprise : du <span class="rq">*</span></span><input id="rfrom" type="date"></label><label for="rto"><span>au (inclus) <span class="rq">*</span></span><input id="rto" type="date"></label></div>
+          <div class="mini" style="margin-top:10px"><label for="ffrom"><span>À échoir : du <span class="rq">*</span></span><input id="ffrom" type="date"></label><label for="fto"><span>au (inclus) <span class="rq">*</span></span><input id="fto" type="date"></label></div>
+        </div>
+        <p class="note" id="echnote"></p>
+        <label for="pmode">Proratisation des composantes fixes
+          <select id="pmode"><option value="mois">Mois entiers = 30,5 jours, comme sur les factures Enedis</option><option value="jour">Au jour exact (prix annuel / 365 ou 366)</option></select></label>
+        <input id="days" type="hidden" value="31">
+        <h2>Taxes</h2>
+        <div class="mini">
+          <label for="accsel">Accise<select id="accsel"></select></label>
+          <label for="acc"><span>Valeur retenue (€/MWh) <span class="hint2">déduite des dates</span></span><input id="acc" type="number" step="0.01"></label>
+        </div>
+        <p class="note" id="paramnote"></p>
+      </div>
+    </details>
+  </section>
+  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+  <section class="panel" aria-label="Résultats">
+    <div class="ctx" id="ctx"></div>
+    <div id="todo" class="todo"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="big" id="big"></div>
+    <div id="alert"></div>
+    <h2 id="cmph">Comparaison des options tarifaires</h2>
+    <p class="note" id="cmpnote"></p>
+    <div class="tw"><table id="cmp"></table></div>
+  </section>
+  <section class="panel" aria-label="Approfondir">
+    <div class="tabbar" role="tablist">
+      <button role="tab" id="tb-det" aria-selected="true" data-tab="det">Détail de la facture</button>
+      <button role="tab" id="tb-inv" aria-selected="false" data-tab="inv">Comparer à ma facture</button>
+      <button role="tab" id="tb-opt" aria-selected="false" data-tab="opt">Optimiser puissance et option</button>
+    </div>
+    <div class="tabpane" id="tab-det"><p class="note">Cliquez sur une ligne du tableau pour afficher, juste en dessous, le détail de son calcul.</p><div class="tw"><table class="detail" id="det"></table></div><div id="detcalc" class="dcbox" hidden aria-live="polite"></div></div>
+    <div class="tabpane" id="tab-inv" hidden>
+      <p class="note" id="invgate"></p>
+      <p class="note">Saisissez les montants HT de votre facture (tous facultatifs) pour mesurer l'écart avec le calculateur. Les lignes laissées vides ne sont pas comparées.</p>
+      <div class="tw"><table id="inv"></table></div>
+    </div>
+    <div class="tabpane" id="tab-opt" hidden><section class="panel" id="optpanel" aria-label="Optimum avec frais TC">
+  <h2>Optimisation de la puissance et de l'option tarifaire</h2>
+  <div id="optbody5" class="panel" style="padding:0;border:0;gap:14px" hidden>
+    <p class="note">En BT ≤ 36 kVA il n'y a pas de transformateur de courant : pas de contrôle TC. On cherche la puissance (parmi les paliers disponibles) et l'option tarifaire qui donnent le meilleur gain net la première année, frais Enedis déduits. L'option et la puissance saisies plus haut sont la situation actuelle.</p>
+    <div class="opt" id="optin5"></div>
+    <div class="tw"><table id="opttab5"></table></div>
+    <div id="optsum5"></div>
+    <p class="note">Hypothèses : la puissance retenue reste au moins égale à la puissance maximale atteinte × marge, sans aucun dépassement toléré. En C5, le TURPE ne facture aucun dépassement : le nombre de fois où la puissance a atteint la puissance souscrite n'est qu'un signal de prudence (facultatif, à 0 il est sans effet). S'il atteint le seuil, le palier le plus bas possible est écarté. Chaque cadran est traité avec la même puissance, comme dans la grille C5. Le mono et le tri ont le même tarif ; seuls les paliers changent. Les paliers et les prestations sont des valeurs modifiables à vérifier avec le catalogue Enedis (prestations estimées : Linky télé-opéré 3,60 € HT, disjoncteur 54,54 € HT, passage mono → tri 154,03 € HT).</p>
+  </div>
+  <p class="note" id="optmsg" hidden></p>
+  <div id="optbody" class="panel" style="padding:0;border:0;gap:14px">
+    <p class="note">Même logique que les notebooks, avec en plus les frais réels liés au TC. La FTA et les puissances saisies plus haut sont la situation actuelle. On cherche la FTA et les puissances qui donnent le meilleur gain net la première année, frais Enedis et TC déduits.</p>
+    <div class="opt" id="optin"></div>
+    <div class="tw"><table id="opttab"></table></div>
+    <div id="optsum"></div>
+    <p class="note">Hypothèses : aucun dépassement toléré (chaque puissance reste au moins égale au maximum atteint, avec la marge) ; candidats = puissance actuelle, maximum atteint × marge, maximum global × marge, et pour la première classe la puissance qui passe juste au-dessus du Pmin du TC ; test TC fait sur la puissance avec marge ; classe 0,2SE : Pmin × 0,01 comme dans le code. Les prix des prestations sont ceux du catalogue Enedis 2025 (75,93 € HT), à remplacer par vos tarifs et le devis du matériel.</p>
+  </div>
+</section></div>
+    <details class="foot"><summary>Sources et hypothèses</summary>
+      <p class="note">Saisissez la période facturée du … au … (y compris en plein mois, par exemple 10/07 au 09/08). Si elle chevauche le 01/08/2026 (nouvelle grille et nouvelle accise) ou le 01/02/2026 (accise), le calcul est découpé automatiquement au prorata des jours, avec une ligne par partie. Avec « part fixe à échoir », la période de la part fixe se règle à part (par défaut, la période suivante). Composantes fixes : un mois entier (du jour J au jour J-1 du mois suivant) compte 30,5 jours, soit prix annuel / 365 ou 366 × 30,5 ; une période de 12 mois pleins vaut le prix annuel ; les jours en plus sont facturés au jour.</p><p class="note">Coefficients conformes à la brochure Enedis TURPE 7 au 01/08/2026. Hors prestations Enedis. L'énergie réactive (HTA) se saisit à partir de la quantité facturée. L'accise et la CTA sont intégrées pour retrouver le même périmètre que les notebooks OCC. CTA : 15 % de la part fixe (CG + CC + soutirage puissance), taux en vigueur depuis le 01/02/2026. Comme sur les factures, la CTA est présentée sur une seule ligne (somme de la reprise, de l'échu et de l'à-échoir) et le soutirage fixe C4 / C2 sur une seule ligne par bloc (somme des classes de puissance, exprimée en kVA.jour ou kW.jour au prix de la première classe).</p><p class="note">Grilles TURPE 6 : 01/08/2022 → 31/07/2023 = brochure Enedis TURPE 6 HTA/BT au 01/08/2022 (indexation de +2,26 %, délibération CRE du 09/06/2022) ; 01/08/2023 → 31/10/2024 = brochure Enedis TURPE 6 HTA/BT au 01/08/2023 ; 01/11/2024 → 31/01/2025 = délibération CRE n°2024-122 du 26/06/2024, annexe 2 (hausse de +4,81 %, entrée en vigueur reportée du 01/08/2024 au 01/11/2024 par la délibération n°2024-158) ; 01/02/2025 → 31/07/2025 = délibération CRE n°2025-08 du 15/01/2025 (évolution exceptionnelle de +7,70 %). Les grilles antérieures au 01/08/2022 ne sont pas chargées : en mode automatique, une période qui les touche est refusée. En TURPE 6 : CTA 21,93 % (taux repris de la grille 2023, il ne figure pas dans les délibérations) ; TVA à 5,5 % sur la part fixe en C5 ; énergie réactive facturée au-delà de tg φ = 0,40 : HTA 2,07 c€/kvarh et BT &gt; 36 kVA 2,16 c€/kvarh du 01/08/2022 au 31/07/2023, puis HTA 2,20 et BT &gt; 36 kVA 2,30 jusqu'au 31/10/2024, 2,31 et 2,41 du 01/11/2024, 2,48 et 2,59 du 01/02/2025.</p>
+    </details>
+  </section>
+  </div>
+</div>
+</div>
+<script>
+/* ---------- Données ---------- */
+var CL4=['HPH','HCH','HPB','HCB'], CL5=['Pointe','HPH','HCH','HPB','HCB'];
+var T7={
+  C5:{cls:CL4,unit:'kVA',cg:{CU:17.12,CARD:18.39},cc:22.67,cta:0.15,
+    fta:{CU4:{b:10.42,c:[7.72,4.09,1.71,1.20]},MU4:{b:12.49,c:[7.21,3.84,1.66,1.14]},LU:{b:95.96,c:[1.29,1.29,1.29,1.29]},CU:{b:11.41,c:[4.99,4.99,4.99,4.99]},MUDT:{b:13.90,c:[5.09,3.61,5.09,3.61]}},
+    acc:'T1',tvaSplit:false},
+  C4:{cls:CL4,unit:'kVA',cg:{CU:222.53,CARD:254.87},cc:291.88,cta:0.15,cmdps:12.79,
+    fta:{CU:{b:[18.15,16.45,15.00,12.34],c:[7.12,4.34,2.19,1.57]},LU:{b:[31.08,21.82,17.15,12.75],c:[5.86,3.58,2.07,1.54]}},acc:'T2'},
+  C2:{cls:CL5,unit:'kW',cg:{CU:445.09,CARD:509.75},cc:387.84,cta:0.15,
+    fta:{'CU pointe fixe':{b:[14.85,14.85,14.85,12.93,11.56],c:[5.91,4.36,2.05,1.04,0.71]},
+         'LU pointe fixe':{b:[36.40,33.28,21.01,14.77,11.91],c:[2.73,2.16,1.51,0.95,0.70]},
+         'CU pointe mobile':{b:[14.85,14.85,14.85,12.93,11.56],c:[7.22,4.17,2.05,1.04,0.71]},
+         'LU pointe mobile':{b:[39.43,35.34,21.01,14.77,11.91],c:[3.25,1.93,1.51,0.95,0.70]}},acc:'T3'}
+};
+var OLD={
+  C5:{cls:CL4,unit:'kVA',cg:{CU:15.58,CARD:15.58},cc:19.92,cta:0.2193,
+    fta:{CU4:{b:9,c:[6.67,4.56,1.43,0.88]},MU4:{b:10.56,c:[6.12,4.24,1.39,0.87]},LU:{b:81.24,c:[1.1,1.1,1.1,1.1]},CU:{b:9.96,c:[4.37,4.37,4.37,4.37]},MUDT:{b:12.24,c:[4.47,3.16,4.47,3.16]}},
+    acc:'old',tvaSplit:true},
+  C4:{cls:CL4,unit:'kVA',cg:{CU:199.80,CARD:199.80},cc:255.84,cta:0.2193,cmdps:11.21,
+    fta:{CU:{b:[14.67,11.29,10.59,9.57],c:[5.63,4.11,2.37,1.72]},LU:{b:[24.55,15.46,13.44,10.82],c:[4.76,3.63,2.16,1.5]}},acc:'old'},
+  C2:{cls:CL5,unit:'kW',cg:{CU:376.8,CARD:376.8},cc:319.2,cta:0.2193,
+    fta:{CU:{b:[4.88,4.67,4.4,4.26,3.6],c:[3.73,3.2,2.17,1.64,1.01]},LU:{b:[19.36,18.26,13.85,9.71,4.15],c:[2.8,2.11,1.38,0.89,0.77]}},acc:'old'}
+};
+var T25={
+  C4:{cls:CL4,unit:'kVA',cg:{CU:217.80,CARD:249.84},cc:283.27,cta:0.15,cmdps:12.41,
+    fta:{CU:{b:[17.61,15.96,14.56,11.98],c:[6.91,4.21,2.13,1.52]},LU:{b:[30.16,21.18,16.64,12.37],c:[5.69,3.47,2.01,1.49]}}},
+  C2:{cls:CL5,unit:'kW',cg:{CU:435.72,CARD:499.80},cc:376.39,cta:0.15,
+    fta:{'CU pointe fixe':{b:[14.41,14.41,14.41,12.55,11.22],c:[5.74,4.23,1.99,1.01,0.69]},
+         'LU pointe fixe':{b:[35.33,32.30,20.39,14.33,11.56],c:[2.65,2.10,1.47,0.92,0.68]},
+         'CU pointe mobile':{b:[14.41,14.41,14.41,12.55,11.22],c:[7.01,4.05,1.99,1.01,0.69]},
+         'LU pointe mobile':{b:[38.27,34.30,20.39,14.33,11.56],c:[3.15,1.87,1.47,0.92,0.68]}}},
+  C5:null
+};
+var T6={
+  C5:{cls:CL4,unit:'kVA',cg:{CU:15.48,CARD:16.56},cc:19.92,cta:0.2193,
+    fta:{CU4:{b:9.00,c:[6.67,4.56,1.43,0.88]},MU4:{b:10.56,c:[6.12,4.24,1.39,0.87]},LU:{b:81.24,c:[1.10,1.10,1.10,1.10]},CU:{b:9.96,c:[4.37,4.37,4.37,4.37]},MUDT:{b:12.24,c:[4.47,3.16,4.47,3.16]}},
+    acc:'auto',tvaSplit:true},
+  C4:{cls:CL4,unit:'kVA',cg:{CU:199.80,CARD:229.80},cc:255.84,cta:0.2193,cmdps:11.21,
+    fta:{CU:{b:[14.67,11.29,10.59,9.57],c:[5.63,4.11,2.37,1.72]},LU:{b:[24.55,15.46,13.44,10.82],c:[4.76,3.63,2.16,1.50]}},acc:'auto'},
+  C2:{cls:CL5,unit:'kW',cg:{CU:399.48,CARD:459.48},cc:339.96,cta:0.2193,
+    fta:{'CU pointe fixe':{b:[10.12,10.04,9.94,9.89,9.65],c:[5.35,4.01,2.45,1.08,0.70]},
+         'LU pointe fixe':{b:[27.39,25.01,16.01,12.49,9.89],c:[2.88,2.19,1.58,0.74,0.59]},
+         'CU pointe mobile':{b:[10.28,10.02,9.94,9.89,9.65],c:[6.49,3.87,2.45,1.08,0.70]},
+         'LU pointe mobile':{b:[30.04,26.81,16.01,12.49,9.89],c:[3.33,1.99,1.58,0.74,0.59]}},acc:'auto'}
+};
+/* TURPE 6 · 01/08/2022 → 31/07/2023 : brochure Enedis « TURPE 6 HTA/BT, tarifs en vigueur au 1er août 2022 » (indexation de +2,26 % au 01/08/2022, délibération CRE du 09/06/2022). CG = contrat unique / CARD ; énergie réactive au-delà de tg φ = 0,40 : 2,07 c€/kvarh en HTA, 2,16 c€/kvarh en BT > 36 kVA ; CMDPS BT > 36 kVA = 10,52 €/h. */
+  var T6A={
+    C5:{cls:CL4,unit:'kVA',cg:{CU:14.64,CARD:15.72},cc:18.60,cta:0.2193,
+      fta:{CU4:{b:8.52,c:[6.32,4.33,1.35,0.84]},MU4:{b:9.96,c:[5.80,4.02,1.32,0.83]},LU:{b:77.04,c:[1.04,1.04,1.04,1.04]},CU:{b:9.00,c:[3.94,3.94,3.94,3.94]},MUDT:{b:11.04,c:[4.02,2.84,4.02,2.84]}},
+      acc:'auto',tvaSplit:true},
+    C4:{cls:CL4,unit:'kVA',cg:{CU:188.28,CARD:216.84},cc:240.24,cta:0.2193,cmdps:10.52,rp:0.0216,
+      fta:{CU:{b:[12.82,8.94,7.99,6.40],c:[5.28,3.64,2.28,1.73]},LU:{b:[22.04,13.65,11.67,8.12],c:[4.50,3.29,2.03,1.57]}},acc:'auto'},
+    C2:{cls:CL5,unit:'kW',cg:{CU:376.80,CARD:433.80},cc:319.20,cta:0.2193,rp:0.0207,
+      fta:{'CU pointe fixe':{b:[7.25,7.11,6.91,6.82,6.37],c:[4.42,3.52,2.26,1.35,0.84]},
+           'LU pointe fixe':{b:[22.75,21.08,14.60,10.83,6.76],c:[2.78,2.11,1.45,0.80,0.67]},
+           'CU pointe mobile':{b:[7.56,7.06,6.91,6.82,6.37],c:[5.49,3.38,2.26,1.35,0.84]},
+           'LU pointe mobile':{b:[25.25,22.77,14.60,10.83,6.76],c:[3.21,1.92,1.45,0.80,0.67]}},acc:'auto'}
+  };
+  /* TURPE 6 · 01/11/2024 → 31/01/2025 : délibération CRE n°2024-122 du 26/06/2024, annexe 2 (entrée en vigueur reportée au 01/11/2024 par la délibération n°2024-158). CG = contrat unique (Rf inclus) / CARD (Ccard inclus). */
+var T6B={
+  C5:{cls:CL4,unit:'kVA',cg:{CU:16.20,CARD:17.40},cc:20.88,cta:0.2193,
+    fta:{CU4:{b:9.36,c:[6.96,4.76,1.48,0.92]},MU4:{b:11.04,c:[6.39,4.43,1.46,0.91]},LU:{b:84.96,c:[1.15,1.15,1.15,1.15]},CU:{b:10.44,c:[4.58,4.58,4.58,4.58]},MUDT:{b:12.72,c:[4.68,3.31,4.68,3.31]}},
+    acc:'auto',tvaSplit:true},
+  C4:{cls:CL4,unit:'kVA',cg:{CU:209.40,CARD:240.84},cc:268.20,cta:0.2193,cmdps:11.75,rp:0.0241,
+    fta:{CU:{b:[16.44,13.70,13.28,12.92],c:[5.91,4.53,2.43,1.68]},LU:{b:[26.85,17.16,15.14,13.60],c:[4.94,3.93,2.25,1.38]}},acc:'auto'},
+  C2:{cls:CL5,unit:'kW',cg:{CU:418.68,CARD:481.68},cc:356.28,cta:0.2193,rp:0.0231,
+    fta:{'CU pointe fixe':{b:[13.12,13.12,13.12,13.12,13.12],c:[6.28,4.50,2.63,0.76,0.50]},
+         'LU pointe fixe':{b:[32.01,28.89,17.28,14.10,13.17],c:[2.93,2.24,1.70,0.65,0.49]},
+         'CU pointe mobile':{b:[13.12,13.12,13.12,13.12,13.12],c:[7.48,4.33,2.63,0.76,0.50]},
+         'LU pointe mobile':{b:[34.79,30.78,17.28,14.10,13.17],c:[3.40,2.03,1.70,0.65,0.49]}},acc:'auto'}
+};
+/* TURPE 6 · 01/02/2025 → 31/07/2025 : délibération CRE n°2025-08 du 15/01/2025 (évolution exceptionnelle de +7,70 %, JORF du 24/01/2025). */
+var T6C={
+  C5:{cls:CL4,unit:'kVA',cg:{CU:16.92,CARD:18.24},cc:22.44,cta:0.2193,
+    fta:{CU4:{b:10.08,c:[7.50,5.13,1.60,1.00]},MU4:{b:11.88,c:[6.89,4.77,1.57,0.98]},LU:{b:91.44,c:[1.24,1.24,1.24,1.24]},CU:{b:11.28,c:[4.93,4.93,4.93,4.93]},MUDT:{b:13.80,c:[5.04,3.57,5.04,3.57]}},
+    acc:'auto',tvaSplit:true},
+  C4:{cls:CL4,unit:'kVA',cg:{CU:220.32,CARD:252.36},cc:288.84,cta:0.2193,cmdps:12.65,rp:0.0259,
+    fta:{CU:{b:[17.71,14.75,14.30,13.92],c:[6.37,4.88,2.62,1.81]},LU:{b:[28.92,18.48,16.30,14.64],c:[5.32,4.23,2.42,1.49]}},acc:'auto'},
+  C2:{cls:CL5,unit:'kW',cg:{CU:440.76,CARD:504.84},cc:383.76,cta:0.2193,rp:0.0248,
+    fta:{'CU pointe fixe':{b:[14.13,14.13,14.13,14.13,14.13],c:[6.76,4.84,2.83,0.82,0.54]},
+         'LU pointe fixe':{b:[34.48,31.12,18.61,15.18,14.19],c:[3.16,2.41,1.83,0.70,0.53]},
+         'CU pointe mobile':{b:[14.13,14.13,14.13,14.13,14.13],c:[8.05,4.66,2.83,0.82,0.54]},
+         'LU pointe mobile':{b:[37.46,33.15,18.61,15.18,14.19],c:[3.66,2.19,1.83,0.70,0.53]}},acc:'auto'}
+};
+T6.C4.rp=0.0230; T6.C2.rp=0.0220;
+function isT6(g){return g===T6||g===T6A||g===T6B||g===T6C}
+var ACC={auto:null,T1:30.62,T2:26.35,T3:26.35,T1a:30.85,T23a:26.58,B1:1.00,B05:0.50,A24M:21.00,A24P:20.50,A25M:33.70,A25P:26.23,A25H:22.50,old:0.5,custom:null};
+var ACCLAB={auto:'Automatique selon les dates',T1a:'T1 · fév.–juil. 2026 (30,85)',T23a:'T2/T3 · fév.–juil. 2026 (26,58)',T1:'T1 · ménages, ≤ 36 kVA (30,62)',T2:'T2 · 36–250 kVA (26,35)',T3:'T3 · > 250 kVA (26,35)',B1:'≤ 36 kVA · jusqu\'au 31/01/2024, bouclier (1,00)',B05:'> 36 kVA · jusqu\'au 31/01/2024, bouclier (0,50)',A24M:'≤ 36 kVA · 02/2024–01/2025 (21,00)',A24P:'> 36 kVA · 02/2024–01/2025 (20,50)',A25M:'≤ 36 kVA · 02–07/2025 (33,70)',A25P:'36–250 kVA · 02–07/2025 (26,23)',A25H:'> 250 kVA · 02–07/2025 (22,50)',old:'Valeur des anciens codes (0,5)',custom:'Autre valeur'};
+var TVA=0.2;
+/* Noms lisibles des FTA et explications en une phrase */
+var FTALAB={
+  C5:{CU:'Base · prix unique (CU)',MUDT:'Heures pleines / creuses (MUDT)',CU4:'4 plages · courte utilisation (CU4)',MU4:'4 plages · moyenne utilisation (MU4)',LU:'Longue utilisation (LU)'},
+  C4:{CU:'Courte utilisation (CU)',LU:'Longue utilisation (LU)'}
+};
+var FTADESC={
+  'C5:CU':'Option Base : un seul prix du kWh, à toute heure et en toute saison. Abonnement modéré, convient à la plupart des foyers.',
+  'C5:MUDT':'Option Heures pleines / creuses : deux prix du kWh, un en heures pleines et un moins cher en heures creuses.',
+  'C5:CU4':'Quatre prix du kWh selon la saison et l\'heure. Abonnement le plus bas, mais énergie chère en heures pleines de saison haute.',
+  'C5:MU4':'Quatre prix du kWh selon la saison et l\'heure, avec un abonnement un peu plus élevé et une énergie moins chère que CU4.',
+  'C5:LU':'Abonnement très élevé et énergie très bon marché, à un seul prix : réservé aux très gros consommateurs.',
+  'C4:CU':'Courte utilisation : abonnement plus bas, énergie plus chère. Adapté aux sites qui consomment peu par rapport à leur puissance.',
+  'C4:LU':'Longue utilisation : abonnement plus élevé, énergie moins chère. Adapté aux sites qui consomment beaucoup par rapport à leur puissance.'
+};
+function fl(seg,k){return (FTALAB[seg]&&FTALAB[seg][k])||k}
+var ORD={C5:['CU','MUDT','CU4','MU4','LU']};
+function ord(seg,keys){var o=ORD[seg]; return o?o.filter(function(k){return keys.indexOf(k)>=0}):keys}
+function uniform(f){return f.c.every(function(x){return x===f.c[0]})}
+/* Saisie Base (C5) : le total est ventilé selon une répartition en % (HPH, HCH, HPB, HCB) pour pouvoir chiffrer toutes les FTA. Sans effet sur les FTA à prix unique. */
+function baseE(st){ if(!st.V) st.V=[st.tot/4,st.tot/4,st.tot/4,st.tot/4]; return st.V.map(function(x){return Math.max(0,+x||0)}); }
+/* Facturation au jour : le prix journalier est arrondi à 5 décimales (comme sur les factures), sauf en mode année */
+function dayAmt(b,days){return days===365?b:Math.round(b/365*1e5)/1e5*days}
+/* Composantes fixes (CG, CC, soutirage fixe C5/C4) : si la période est décrite en mois (inp.m défini), chaque mois entier compte 30,5 jours : prix annuel / 365 ou 366 × 30,5 (méthode des factures Enedis) ; les jours restants sont facturés au jour (prix journalier arrondi à 5 décimales). Une période de 12 mois pleins = prix annuel. */
+function fixAmt(b,inp){
+  if(inp.m===undefined) return dayAmt(b,inp.days||365);
+  var yd=inp.yd||365, d5=Math.round(b/yd*1e5)/1e5;
+  if(inp.m>0&&inp.rem===0&&inp.m%12===0) return b*inp.m/12;
+  if(inp.m===0&&inp.rem===yd) return b;
+  return b/yd*30.5*inp.m+d5*inp.rem;
+}
+/* ---------- Calcul ---------- */
+function calc(seg,grid,ctr,ftaName,inp){
+  var g=grid[seg], f=g.fta[ftaName], n=g.cls.length, r={};
+  var E=inp.E, P=inp.P, warn=[];
+  var k=(inp.days||365)/365; r.k=k;
+  var dy=inp.days||365; r.cg=fixAmt(g.cg[ctr],inp); r.cc=fixAmt(g.cc,inp);
+  if(seg==='C5'){
+    r.csf=P[0]*fixAmt(f.b,inp);
+  }else{
+    var s=P[0]*fixAmt(f.b[0],inp);
+    for(var i=1;i<n;i++){ if(P[i]<P[i-1]) warn.push('Puissances non croissantes : '+g.cls[i]+' < '+g.cls[i-1]); s+=(P[i]-P[i-1])*fixAmt(f.b[i],inp); }
+    r.csf=s;
+  }
+  r.csv=0; var kwh=0;
+  var ci=(seg==='C2')?f.c:f.c;
+  if(seg==='C2'){ for(i=0;i<5;i++){ r.csv+=ci[i]/100*E[i]; kwh+=E[i]; } }
+  else { for(i=0;i<4;i++){ r.csv+=ci[i]/100*E[i]; kwh+=E[i]; } }
+  r.kwh=kwh;
+  r.cmdps=0;
+  if(seg==='C4'){ r.cmdps=g.cmdps*(inp.D[0]||0); }
+  if(seg==='C2'){ for(i=0;i<5;i++) r.cmdps+=0.04*f.b[i]*(inp.D[i]||0); }
+  r.rp=inp.rp||0; r.reac=(inp.R||0)*(inp.rp||0); r.fixe=r.cg+r.cc+r.csf;
+  r.cta=r.fixe*g.cta;
+  r.acc=inp.acc*kwh/1000;
+  r.ht=r.fixe+r.csv+r.cmdps+r.reac;
+  r.htva=r.ht+r.cta+r.acc;
+  if(g.tvaSplit){ r.tva=(r.fixe+r.cta)*0.055+(r.csv+r.acc)*TVA; } else { r.tva=r.htva*TVA; }
+  r.ttc=r.htva+r.tva;
+  r.warn=warn;
+  return r;
+}
+if(typeof module!=='undefined'){module.exports={calc:calc,T7:T7,T25:T25,T6:T6,T6B:T6B,T6C:T6C,OLD:OLD};}
+/* ---------- TC : tables du code OCC ---------- */
+var RAPP=[["600/5","400/5","300/5","250/5","200/5","150/5","125/5","100/5","75/5","60/5","50/5","40/5","30/5","25/5","20/5","15/5","10/5","7,5/5"],
+ ["600/5","400/5","300/5","250/5","200/5","150/5","125/5","100/5","75/5","60/5","50/5","40/5","30/5","25/5","20/5","15/5","10/5","7,5/5"],
+ ["2000/5","1500/5","1250/5","1000/5","750/5","600/5","500/5","400/5","300/5","250/5","200/5","150/5","100/5","75/5","50/5","30/5"]];
+var PMIN02=[[2899,1933,1450,1208,966,725,604,483,362,290,242,193,145,121,97,72,48,36],[3866,2577,1933,1611,1289,966,805,644,483,387,322,258,193,161,129,97,64,48],[258,193,161,129,97,77,64,52,39,32,26,19,13,10,6,4]];
+var PMIN05=[[5799,3866,2899,2416,1933,1450,1208,966,725,580,483,387,290,242,193,145,97,72],[7732,5154,3866,3222,2577,1933,1611,1289,966,773,644,515,387,322,258,193,129,97],[515,387,322,258,193,155,129,103,77,64,52,39,26,19,13,8]];
+var PMAX=[[14497,9665,7248,6040,4832,3624,3020,2416,1812,1450,1208,966,725,604,483,362,242,181],[19329,12886,9665,8054,6443,4832,4027,3222,2416,1933,1611,1289,966,805,644,483,322,242],[1289,966,805,644,483,387,322,258,193,161,129,97,64,48,32,19]];
+function bornes(coup,tc){
+  var t=tc.pos==='SNCD'?2:(tc.tens==='15 kV'?0:1), i=RAPP[t].indexOf(coup);
+  if(i<0) return null;
+  var pmin=(tc.cl==='0_2S'||tc.cl==='0_2')?PMIN02[t][i]:tc.cl==='0_2SE'?Math.trunc(PMIN02[t][i]*0.01):PMIN05[t][i];
+  return {pmin:pmin,pmax:PMAX[t][i]};
+}
+function altRapports(cal,coup){
+  var out=[]; if(!cal||cal===coup) return out;
+  var p=cal.replace(/ /g,'').split('/'); if(p.length!==2) return out;
+  var den=p[1].split('-')[0];
+  p[0].split('-').forEach(function(n){var r=n+'/'+den; if(r!==coup) out.push(r)});
+  return out;
+}
+function tcStatus(PS,tc){
+  if(!tc.pos||!tc.coup||!tc.cl) return {scen:'ND'};
+  var b=bornes(tc.coup,tc); if(!b) return {scen:'REF'};
+  var f=PS[0], l=PS[PS.length-1];
+  if(f>b.pmin&&l<b.pmax) return {scen:'OK',b:b};
+  var alts=altRapports(tc.cal,tc.coup);
+  for(var i=0;i<alts.length;i++){var ba=bornes(alts[i],tc); if(ba&&f>ba.pmin&&l<ba.pmax) return {scen:'A',b:b,alt:alts[i]};}
+  return {scen:'B',b:b};
+}
+function feesOf(chFTA,chPS,scen,pr){
+  var c=[]; if(chFTA)c.push(pr.fta); if(chPS)c.push(pr.pui); if(scen==='A')c.push(pr.recal); if(scen==='B')c.push(pr.tc);
+  var t=pr.unique?(c.length?Math.max.apply(null,c):0):c.reduce(function(a,b){return a+b},0);
+  if(scen==='B') t+=pr.mat;
+  return t;
+}
+function optimize(seg,grid,ctr,curFta,cur,M,Eann,Dann,accv,opt){
+  var g=grid[seg], n=g.cls.length, lo=seg==='C4'?37:1, hi=seg==='C4'?250:1e9, marge=opt.marge;
+  var ftas=Object.keys(g.fta), maxcum=[], m=0, i;
+  for(i=0;i<n;i++){m=Math.max(m,M[i]||0); maxcum.push(m);}
+  var gm=m, clamp=function(v){return Math.min(hi,Math.max(lo,v))};
+  var base=[]; for(i=0;i<n;i++){var o={}; [cur[i],Math.ceil(maxcum[i]*marge),Math.ceil(gm*marge)].forEach(function(v){o[clamp(v)]=1}); base.push(Object.keys(o).map(Number));}
+  var ext=base.map(function(a){return a.slice()});
+  if(opt.tc.pos&&opt.tc.coup&&opt.tc.cl){[opt.tc.coup].concat(altRapports(opt.tc.cal,opt.tc.coup)).forEach(function(r){var b=bornes(r,opt.tc); if(b&&ext[0].indexOf(clamp(b.pmin+1))<0) ext[0].push(clamp(b.pmin+1));});}
+  function enumerate(c){var res=[],v=[]; (function rec(k){ if(k===n){res.push(v.slice());return} c[k].forEach(function(x){ if(k>0&&x<v[k-1]) return; if(x<maxcum[k]) return; v[k]=x; rec(k+1)})})(0); return res;}
+  var zero=[]; for(i=0;i<n;i++) zero.push(0);
+  var cost0=calc(seg,grid,ctr,curFta,{P:cur,E:Eann,D:Dann,acc:accv,days:365}).ttc;
+  var none0={fta:curFta,P:cur.slice(),ttc:cost0,fees:0,st:{scen:'OK'},net:0,gainTurpe:0};
+  function mk(P,f,tcheck){
+    var chF=f!==curFta, chP=P.some(function(x,k){return x!==cur[k]});
+    if(!chF&&!chP) return none0;
+    var r=calc(seg,grid,ctr,f,{P:P,E:Eann,D:zero,acc:accv,days:365});
+    var st=(chF||chP)?tcStatus(P,opt.tc):{scen:'OK'};
+    var fe=feesOf(chF,chP,st.scen,opt.pr);
+    return {fta:f,P:P.slice(),ttc:r.ttc,fees:fe,st:st,net:cost0-r.ttc-fe,gainTurpe:cost0-r.ttc};
+  }
+  var none={fta:curFta,P:cur.slice(),ttc:cost0,fees:0,st:{scen:'OK'},net:0,gainTurpe:0};
+  var A=null,B=none;
+  enumerate(base).forEach(function(P){ftas.forEach(function(f){var c=mk(P,f); if(A===null||c.ttc<A.ttc) A=c;});});
+  if(A===null||A.gainTurpe<=0) A=none;
+  enumerate(ext).forEach(function(P){ftas.forEach(function(f){var c=mk(P,f); if(c.net>B.net) B=c;});});
+  return {cost0:cost0,none:none,A:A,B:B};
+}
+if(typeof module!=='undefined'){module.exports.optimize=optimize;module.exports.tcStatus=tcStatus;module.exports.bornes=bornes;}
+/* ---------- Interface ---------- */
+if(typeof document!=='undefined'){(function(){
+  var seg='C5', $=function(id){return document.getElementById(id)};
+  var SAMPLE={
+    C5:{P:[0],E:[0,0,0,0],D:[],mode:'base',tot:0,V:[0,0,0,0]},
+    C4:{P:[0,0,0,0],E:[0,0,0,0],D:[0,0,0,0]},
+    C2:{P:[0,0,0,0,0],E:[0,0,0,0,0],D:[0,0,0,0,0]}
+  };
+  var state={C5:JSON.parse(JSON.stringify(SAMPLE.C5)),C4:JSON.parse(JSON.stringify(SAMPLE.C4)),C2:JSON.parse(JSON.stringify(SAMPLE.C2))};
+  var accVal=null, accKey=null;
+  var OPTDEF={
+    C4:{M:[0,0,0,0],pos:'',tens:'',coup:'',cl:'',cal:''},
+    C2:{M:[0,0,0,0,0],pos:'',tens:'',coup:'',cl:'',cal:''}
+  };
+  state.C4.M=OPTDEF.C4.M.slice(); state.C2.M=OPTDEF.C2.M.slice(); state.C5.M=[0]; state.C5.dep=0; state.C5.phase='mono';
+  function setTc(sg){var d=OPTDEF[sg]; if(!d) return; $('o_pos').value=d.pos;$('o_tens').value=d.tens;$('o_coup').value=d.coup;$('o_cl').value=d.cl;$('o_cal').value=d.cal;}
+  function buildOpt(){
+    var g=grid()[seg]; var st=state[seg];
+    $('optmsg').hidden=true; $('optbody').hidden=seg==='C5'; $('optbody5').hidden=seg!=='C5';
+    if(seg==='C5'){ buildOpt5(); return; }
+    if(!$('o_pos')){
+      $('optin').innerHTML=
+       '<label for="o_marge">Marge sur les puissances<input id="o_marge" type="number" step="0.01" min="1" value="1.1"></label>'+
+       '<p class="note" style="grid-column:1/-1">Données du TC : facultatives. Sans position, rapport et classe, le TC est traité comme « non renseigné ». La tension de livraison n\'est obligatoire que si la position est « Autre » et que le rapport et la classe sont renseignés.</p>'+
+       '<label for="o_pos">Position du TC<select id="o_pos"><option value="">Donnée absente</option><option value="SNCD">SNCD</option><option value="autre">Autre</option></select></label>'+
+       '<label for="o_tens"><span>Tension de livraison <span class="rq" id="rq_tens" hidden>*</span></span><select id="o_tens"><option value="">— Choisir —</option><option value="15 kV">15 kV</option><option value="autre">Autre</option></select></label>'+
+       '<label for="o_coup">Rapport du TC<select id="o_coup"><option value="">Donnée absente</option>'+RAPP[0].concat(RAPP[2]).filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>'+
+       '<label for="o_cl">Classe de précision<select id="o_cl"><option value="">Donnée absente</option><option>0_2S</option><option>0_2</option><option>0_2SE</option><option>0_5</option></select></label>'+
+       '<label for="o_cal">Calibre du TC (rapports possibles)<input id="o_cal" type="text" placeholder="ex. 50-100/5"></label>'+
+       '<div class="cls" id="o_m"></div>'+
+       '<label for="o_pfta">Prestation changement de FTA (€ HT)<input id="o_pfta" type="number" step="0.01" min="0" value="75.93"></label>'+
+       '<label for="o_ppui">Prestation changement de puissance (€ HT)<input id="o_ppui" type="number" step="0.01" min="0" value="75.93"></label>'+
+       '<label for="o_prec">Recalibrage du compteur (€ HT)<input id="o_prec" type="number" step="0.01" min="0" value="75.93"></label>'+
+       '<label for="o_ptc">Changement de TC ou de compteur, prestation (€ HT)<input id="o_ptc" type="number" step="0.01" min="0" value="75.93"></label>'+
+       '<label for="o_mat">Matériel TC ou compteur, devis (€ HT)<input id="o_mat" type="number" step="0.01" min="0" value="0"></label>'+
+       '<label class="sw" for="o_uni"><input id="o_uni" type="checkbox" checked> Une seule prestation facturée si plusieurs modifications</label>';
+      Array.prototype.forEach.call($('optin').querySelectorAll('input,select'),function(el){el.addEventListener('input',render);el.addEventListener('change',render)});
+      setTc(seg);
+    }
+    var h='<h2 style="grid-column:1/-1;margin-top:4px">Puissance maximale atteinte par classe ('+g.unit+') '+RQ+'</h2><p class="note" style="grid-column:1/-1">Saisissez 0 pour une classe jamais utilisée.</p>';
+    g.cls.forEach(function(c,i){h+='<span class="nm">'+c+'</span><input id="om'+i+'" type="number" min="0" step="1"><span></span>'});
+    $('o_m').innerHTML=h; restoreRaw('o_m');
+    Array.prototype.forEach.call($('o_m').querySelectorAll('input'),function(el){el.addEventListener('input',function(){readM();render()})});
+  }
+  var MONO='3, 6, 9, 12, 15, 18', TRI=[9,12,15,18,24,30,36];
+  function buildOpt5(){
+    if($('o5_max')) return;
+    $('optin5').innerHTML=
+      '<label for="o5_ph"><span>Phase actuelle '+RQ+'</span><select id="o5_ph"><option value="">— Choisir —</option><option value="mono">Monophasé</option><option value="tri">Triphasé</option></select></label>'+
+      '<label for="o5_max"><span>Puissance maximale atteinte (kVA) '+RQ+'</span><input id="o5_max" type="number" min="0" step="0.1"></label>'+
+      '<label for="o5_dep">Fois où la puissance max a atteint la puissance souscrite (facultatif, aucun coût en C5)<input id="o5_dep" type="number" min="0" step="1" placeholder="0"></label>'+
+      '<label for="o5_seuil">Seuil avant d\'écarter le palier le plus bas<input id="o5_seuil" type="number" min="1" step="1" value="10"></label>'+
+      '<label for="o5_marge">Marge sur la puissance maximale<input id="o5_marge" type="number" min="1" step="0.01" value="1"></label>'+
+      '<label for="o5_steps"><span>Paliers disponibles (kVA), séparés par des virgules '+RQ+'</span><input id="o5_steps" type="text" value="'+MONO+'"></label>'+
+      '<label class="sw" for="o5_chph"><input id="o5_chph" type="checkbox"> Autoriser le passage monophasé → triphasé</label>'+
+      '<label for="o5_pfta">Changement d\'option tarifaire (€ HT)<input id="o5_pfta" type="number" min="0" step="0.01" value="3.60"></label>'+
+      '<label for="o5_ppui">Changement de puissance, télé-opéré (€ HT)<input id="o5_ppui" type="number" min="0" step="0.01" value="3.60"></label>'+
+      '<label for="o5_pdj">Changement de disjoncteur si hausse de puissance (€ HT)<input id="o5_pdj" type="number" min="0" step="0.01" value="54.54"></label>'+
+      '<label for="o5_pph">Passage mono → tri (€ HT)<input id="o5_pph" type="number" min="0" step="0.01" value="154.03"></label>';
+    Array.prototype.forEach.call($('optin5').querySelectorAll('input,select'),function(el){el.addEventListener('input',render);el.addEventListener('change',render)});
+    $('o5_ph').addEventListener('change',function(){ $('o5_steps').value=$('o5_ph').value==='tri'?TRI.join(', '):MONO; $('o5_chph').disabled=$('o5_ph').value==='tri'; if($('o5_ph').value==='tri') $('o5_chph').checked=false; });
+  }
+  function renderOpt5(){
+    if(!$('o5_max')) return;
+    if(optGate('opttab5','optsum5')) return;
+    var gr=grid(), g=gr.C5, st=state.C5, baseMode=st.mode==='base', k=365/(num('days')||365);
+    var Eann=(baseMode?baseE(st):st.E).map(function(x){return x*k});
+    var curP=st.P[0], curF=$('fta').value, ctr=$('ctr').value, accv=num('acc');
+    var ftas=ord('C5',Object.keys(g.fta));
+    if(ftas.indexOf(curF)<0) curF=ftas[0];
+    var cost=function(P,f){return calc('C5',gr,ctr,f,{P:[P],E:Eann,D:[],acc:accv,days:365}).ttc};
+    var cost0=cost(curP,curF);
+    var steps=$('o5_steps').value.split(/[,;\s]+/).map(Number).filter(function(x){return x>0}), cands=[];
+    steps.forEach(function(p){cands.push({P:p,ph:false})});
+    if($('o5_ph').value==='mono'&&$('o5_chph').checked) TRI.forEach(function(p){ if(steps.indexOf(p)<0) cands.push({P:p,ph:true}); });
+    cands.sort(function(a,b){return a.P-b.P});
+    var need=num('o5_max')*(num('o5_marge')||1), feas=cands.filter(function(c){return c.P>=need-1e-9});
+    if(num('o5_dep')>=num('o5_seuil')&&feas.length>1) feas=feas.slice(1);
+    var fee=function(c,f){return (f!==curF?num('o5_pfta'):0)+(c.P!==curP?num('o5_ppui'):0)+(c.P>curP?num('o5_pdj'):0)+(c.ph?num('o5_pph'):0)};
+    var none={fta:curF,P:curP,ttc:cost0,fees:0,net:0}, A=null, B=none;
+    feas.forEach(function(c){ ftas.forEach(function(f){
+      if(f===curF&&c.P===curP) return;
+      var t=cost(c.P,f), fe=fee(c,f), x={fta:f,P:c.P,ttc:t,fees:fe,net:cost0-t-fe};
+      if(A===null||t<A.ttc) A=x; if(x.net>B.net) B=x; }); });
+    if(A===null||A.ttc>=cost0) A=none;
+    var rows=[['Situation actuelle',none],['Optimum TURPE seul, puis frais ajoutés (méthode des notebooks)',A],['Optimum avec frais intégrés',B]];
+    var h='<tr><th>Scénario</th><th>Option</th><th>Puissance (kVA)</th><th>TURPE TTC /an</th><th>Frais Enedis</th><th>Gain net 1re année</th></tr>';
+    rows.forEach(function(r,i){var x=r[1]; h+='<tr'+(i===2?' class="win"':'')+'><td>'+r[0]+'</td><td>'+fl('C5',x.fta)+'</td><td>'+x.P+'</td><td>'+fmt(x.ttc)+'</td><td>'+fmt(x.fees)+'</td><td>'+fmt(x.net)+'</td></tr>'});
+    $('opttab5').innerHTML=h;
+    var msg, w='';
+    if(!num('o5_max')) w=' Renseignez la puissance maximale atteinte : sans elle, tous les paliers sont candidats.';
+    if(!feas.length) msg='Aucun palier ne couvre la puissance maximale × marge.';
+    else if(B.net<=0) msg='Aucun changement ne rapporte plus que ses frais cette année : mieux vaut conserver la situation actuelle.';
+    else msg='Meilleur choix : '+fl('C5',B.fta)+' à '+B.P+' kVA, soit '+fmt(B.net)+' de gain net la première année'+(B.P<curP?' (baisse de puissance)':B.P>curP?' (hausse de puissance)':'')+'.';
+    $('optsum5').innerHTML='<div class="warn" style="background:var(--good-bg);color:var(--good)">'+msg+w+'</div>';
+  }
+  function optGate(tab,sum){
+    var mm=reqMain().filter(nok), mo=reqOpt().filter(nok);
+    if(!mm.length&&!mo.length){ $(sum).classList.remove('todo'); return false; }
+    var items=mo.slice();
+    if(mm.length) items.unshift({id:mm[0].id,g:'Champs obligatoires de la saisie (étapes 1 à 3) : '+mm.length+' manquant'+(mm.length>1?'s':''),l:''});
+    $(tab).innerHTML=''; $(sum).classList.add('todo'); $(sum).innerHTML=todoHtml(items,'Pour lancer l\'optimisation, renseignez :');
+    return true;
+  }
+  function readM(){var g=grid()[seg]; if(seg==='C5') return; var st=state[seg]; st.M=[]; for(var i=0;i<g.cls.length;i++){var e=$('om'+i); st.M.push(e?(parseFloat(e.value)||0):0);}}
+  function num(id){return parseFloat($(id).value)||0}
+  function tag(sc,alt){var m={OK:['ok','Compatible'],A:['a','Recalibrage'+(alt?' ('+alt+')':'')],B:['b','Changement TC'],ND:['nd','TC non renseigné'],REF:['nd','Rapport non référencé']}[sc]; return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
+  function renderOpt(){
+    if(seg==='C5'){ renderOpt5(); return; }
+    if(!$('o_pos')) return;
+    if(optGate('opttab','optsum')) return;
+    var g=grid(), gg=g[seg], st=state[seg], k=365/(num('days')||365);
+    var Eann=st.E.map(function(x){return x*k}), Dann=gg.cls.map(function(c,i){return (st.D[i]||0)*k});
+    var opt={marge:num('o_marge')||1.1,tc:{pos:$('o_pos').value,tens:$('o_tens').value,coup:$('o_coup').value,cl:$('o_cl').value,cal:$('o_cal').value.trim()},
+      pr:{fta:num('o_pfta'),pui:num('o_ppui'),recal:num('o_prec'),tc:num('o_ptc'),mat:num('o_mat'),unique:$('o_uni').checked}};
+    var M=st.M||[]; var res=optimize(seg,g,$('ctr').value,$('fta').value,st.P.slice(0,gg.cls.length),M,Eann,Dann,num('acc'),opt);
+    var rows=[['Situation actuelle',res.none,false],['Optimum TURPE seul, puis frais TC ajoutés (méthode des notebooks)',res.A,false],['Optimum avec frais TC intégrés',res.B,true]];
+    var best=Math.max(res.A.net,res.B.net), h='<tr><th>Scénario</th><th>FTA</th><th>Puissances ('+gg.unit+')</th><th>TURPE TTC /an</th><th>Frais Enedis et TC</th><th>Gain net 1re année</th><th>État du TC</th></tr>';
+    rows.forEach(function(r,i){var x=r[1]; h+='<tr'+(i===2?' class="win"':'')+'><td>'+r[0]+'</td><td>'+x.fta+'</td><td>'+x.P.join(' / ')+'</td><td>'+fmt(x.ttc)+'</td><td>'+fmt(x.fees)+'</td><td>'+fmt(x.net)+'</td><td>'+tag(x.st.scen,x.st.alt)+'</td></tr>'});
+    $('opttab').innerHTML=h;
+    var d=res.B.net-res.A.net, msg;
+    if(res.B.net<=0) msg='Aucun changement ne rapporte plus que ses frais cette année : mieux vaut conserver le contrat actuel.';
+    else if(d>0.5) msg='Intégrer les frais TC dans la recherche améliore le gain net de '+fmt(d)+' par rapport à la méthode des notebooks.';
+    else msg='Les deux méthodes donnent le même résultat avec ces données.';
+    $('optsum').innerHTML='<div class="warn" style="background:var(--good-bg);color:var(--good)">'+msg+'</div>';
+  }
+  var GRIDCUT='2026-08-01', derr='', lastT6=false;
+  /* Changements de grille (TURPE 6 → TURPE 7) et d'accise, utilisés pour découper les périodes */
+  var GRIDCUTS=['2022-08-01','2023-08-01','2024-11-01','2025-02-01','2025-08-01','2026-08-01'], ACCCUTS=['2024-02-01','2025-02-01','2026-02-01','2026-08-01'];
+  var T6FROM='2022-08-01', T6TO='2024-10-31', ACCOLD_END='2025-08-01';
+  /* Périodes TURPE 6 dont la grille n'est pas chargée (brochure du 01/08/2023 uniquement) */
+  var GAPS=[['0000-01-01','2022-07-31']];
+  var GAPMSG='Période antérieure au 01/08/2022 : les grilles TURPE 6 d\'avant cette date ne sont pas chargées. La grille chargée la plus ancienne commence au 01/08/2022. Ajustez les dates, ou choisissez « TURPE 6 · 01/08/2022 » dans la liste des grilles pour un calcul indicatif.';
+  function gapHit(a,b){ return GAPS.some(function(g){return a<=g[1]&&b>=g[0]}); }
+  function pd(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(s||'')) return null; var a=s.split('-'); return Date.UTC(+a[0],+a[1]-1,+a[2]); }
+  function fd(t){ return new Date(t).toISOString().slice(0,10); }
+  function dd(a,b){ return Math.round((b-a)/864e5)+1; }
+  function addDays(s,n){ return fd(pd(s)+n*864e5); }
+  function addMonths(s,n){ var a=s.split('-'), y=+a[0], m=+a[1]-1+n, d=+a[2]; var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); return fd(Date.UTC(y,m,Math.min(d,last))); }
+  function fr(s){ return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4); }
+  var T25MIX=null;
+  function t25mix(){ return T25MIX||(T25MIX={C2:T25.C2,C4:T25.C4,C5:T7.C5}); }
+  function gridAt(date){ var v=$('grille').value; if(v==='old') return OLD; if(v==='t7') return T7; if(v==='t6a') return T6A; if(v==='t6') return T6; if(v==='t6b') return T6B; if(v==='t6c') return T6C;
+    if(v==='t25') return t25mix();
+    if(date>=GRIDCUT) return T7;
+    if(date>=ACCOLD_END) return t25mix();
+    if(date>='2025-02-01') return T6C;
+    if(date>='2024-11-01') return T6B;
+    if(date>='2023-08-01') return T6;
+    return T6A; }
+  function gridLabel(date){ var g=gridAt(date); return g===OLD?'anciens codes':g===T6A?'TURPE 6 (brochure du 01/08/2022)':g===T6?'TURPE 6 (brochure du 01/08/2023)':g===T6B?'TURPE 6 du 01/11/2024 (CRE 2024-122)':g===T6C?'TURPE 6 du 01/02/2025 (CRE 2025-08)':g===T7?'TURPE 7 depuis le 01/08/2026':'TURPE 7 du 01/08/2025 au 31/07/2026'; }
+  function accAt(date){ if(accKey==='auto'){ var k;
+      if(date>=GRIDCUT) k=seg==='C5'?'T1':seg==='C4'?'T2':'T3';
+      else if(date>=ACCOLD_END) k=seg==='C5'?'T1a':'T23a';
+      else if(date>='2025-02-01') k=seg==='C5'?'A25M':seg==='C4'?'A25P':'A25H';
+      else if(date>='2024-02-01') k=seg==='C5'?'A24M':'A24P';
+      else k=seg==='C5'?'B1':'B05';
+      return ACC[k]; } return parseFloat($('acc').value)||0; }
+  function setAcc(){ if(accKey==='auto'){ var d=dates(); $('acc').value=d?accAt(d.eTo):''; } else if(accKey!=='custom'&&accKey!==null){ $('acc').value=ACC[accKey]; } }
+  function dates(){
+    var a=$('pfrom').value, b=$('pto').value, ta=pd(a), tb=pd(b); derr='';
+    if(ta===null||tb===null){derr='Renseignez les dates de début et de fin de la période.';return null}
+    if(tb<ta){derr='La date de fin est antérieure à la date de début.';return null}
+    var o={eFrom:a,eTo:b,eDays:dd(ta,tb),mode:$('fmode').value}; o.ech=o.mode!=='echu';
+    if(o.ech){ var fa=$('ffrom').value, fb=$('fto').value, tfa=pd(fa), tfb=pd(fb);
+      if(tfa===null||tfb===null||tfb<tfa){derr='Renseignez la période de la part fixe (du … au …).';return null}
+      o.fFrom=fa;o.fTo=fb;o.fDays=dd(tfa,tfb);
+      if(o.mode==='reprise'){ var ra=$('rfrom').value, rb=$('rto').value, tra=pd(ra), trb=pd(rb);
+        if(tra===null||trb===null||trb<tra){derr='Renseignez la période de reprise (du … au …).';return null}
+        o.rFrom=ra;o.rTo=rb;o.rDays=dd(tra,trb); }
+    }else{o.fFrom=a;o.fTo=b;o.fDays=o.eDays}
+    if($('grille').value==='auto'){
+      var chk=[[o.eFrom,o.eTo],[o.fFrom,o.fTo]]; if(o.rFrom) chk.push([o.rFrom,o.rTo]);
+      for(var q=0;q<chk.length;q++){ if(gapHit(chk[q][0],chk[q][1])){ derr=GAPMSG; return null; } }
+    }
+    return o;
+  }
+  function usesT6(d){ var v=$('grille').value; if(v==='t6a'||v==='t6'||v==='t6b'||v==='t6c') return true; if(v!=='auto'||!d) return false; return isT6(gridAt(d.eFrom))||isT6(gridAt(d.eTo)); }
+  function reacOn(d){ return seg==='C2'||(seg==='C4'&&usesT6(d)); }
+  function rpDef(d){ if(!usesT6(d)) return 0.0246; var g=gridAt(d.eTo)[seg]; return (g&&g.rp)||(seg==='C4'?0.0230:0.0220); }
+  function t6key(d){ if(!d) return 'none'; return usesT6(d)+'|'+rpDef(d)+'|'+gridLabel(d.eTo); }
+  function splitDates(from,to,bounds){
+    var cuts=bounds.filter(function(b,i){return b>from&&b<=to&&bounds.indexOf(b)===i}).sort(), out=[], s=from;
+    cuts.forEach(function(c){out.push({from:s,to:addDays(c,-1)}); s=c});
+    out.push({from:s,to:to});
+    out.forEach(function(p){p.days=dd(pd(p.from),pd(p.to)); annot(p)});
+    return out;
+  }
+  /* Année de référence = année du début de période ; mois entiers = de jour J au jour J-1 du mois suivant */
+  function leap(y){return (y%4===0&&y%100!==0)||y%400===0}
+  function annot(p){
+    p.yd=leap(+p.from.slice(0,4))?366:365; p.m=0; p.rem=p.days;
+    if($('pmode')&&$('pmode').value==='jour') return;
+    var m=0; while(m<600&&addDays(addMonths(p.from,m+1),-1)<=p.to) m++;
+    if(m>0){ p.m=m; var st=addMonths(p.from,m); p.rem=st<=p.to?dd(pd(st),pd(p.to)):0; }
+  }
+  function boundsE(){ var a=$('grille').value==='auto'; if(accKey==='auto') return a?GRIDCUTS.concat(ACCCUTS):ACCCUTS; return a?GRIDCUTS:[]; }
+  function boundsF(){ return $('grille').value==='auto'?GRIDCUTS:[] }
+  function grid(){ var d=dates(); return gridAt(d?d.eTo:GRIDCUT); }
+  function fmt(x){return x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+  function numIn(id,v,step,keep){return '<input id="'+id+'" type="number" min="0" step="'+(step||1)+'"'+(keep?' value="'+v+'"':'')+(/^(d\d|rq)$/.test(id)?' placeholder="0"':'')+'>'}
+  function reacHtml(st,d){
+    var t6=usesT6(d), p=(st.rp==null?rpDef(d):st.rp);
+    var title=seg==='C4'?'Énergie réactive (BT > 36 kVA, TURPE 6)':(t6?'Énergie réactive (HTA, TURPE 6)':'Énergie réactive (HTA seulement)');
+    var note=t6?'TURPE 6 : l\'énergie réactive absorbée au-delà de tg φ = 0,40 est facturée '+nf(rpDef(d)*100,2)+' c€/kvarh '+(seg==='C4'?'en BT > 36 kVA':'en HTA')+' sur la période (2,07 / 2,16 du 01/08/2022 au 31/07/2023, 2,20 / 2,30 jusqu\'au 31/10/2024, 2,31 / 2,41 du 01/11/2024, 2,48 / 2,59 du 01/02/2025 pour HTA / BT > 36 kVA). La quantité facturée dépend des kvarh mesurés, que le calculateur ne reconstitue pas : reprenez-la sur la facture.':'La quantité facturée dépend des kvarh mesurés et des seuils de tan φ, que le calculateur ne reconstitue pas : reprenez la quantité de la facture. Le prix 0,0246 €/kvarh est celui lu sur une facture d\'août 2026, à vérifier. Non facturée en BT > 36 kVA.';
+    return '<h2>'+title+' · facultatif</h2><label for="rq">Énergie réactive facturée sur la période (kvarh), lue sur la facture'+numIn('rq',st.R||0,10)+'</label><label for="rp">Prix (€/kvarh)'+numIn('rp',p,0.0001,true)+'</label><p class="note">'+note+'</p>';
+  }
+  var RQ='<span class="rq">*</span>', RAW={}, builtSeg=null, touched={};
+  function saveRaw(){ if(!builtSeg) return; ['psblock','dep','o_m'].forEach(function(c){ var el=$(c); if(!el) return; Array.prototype.forEach.call(el.querySelectorAll('input'),function(i){ if(i.id&&i.id!=='rp') RAW[builtSeg+':'+i.id]=i.value; }); }); }
+  function restoreRaw(c){ var el=$(c); if(!el) return; Array.prototype.forEach.call(el.querySelectorAll('input'),function(i){ var v=RAW[seg+':'+i.id]; if(v!==undefined&&i.id!=='rp') i.value=v; }); }
+  function build(){
+    saveRaw();
+    var g=grid()[seg], st=state[seg], cls=g.cls, h='';
+    // FTA select
+    var cur=$('fta').value, keys=Object.keys(g.fta);
+    keys=ord(seg,keys);
+    $('fta').innerHTML='<option value="">— Choisir —</option>'+keys.map(function(k){return '<option value="'+k+'">'+fl(seg,k)+'</option>'}).join('');
+    $('fta').value=keys.indexOf(cur)>=0?cur:'';
+    // accise
+    var ks=Object.keys(ACCLAB);
+    $('accsel').innerHTML=ks.map(function(k){return '<option value="'+k+'">'+ACCLAB[k]+'</option>'}).join('');
+    var dk=$('grille').value==='auto'?'auto':g.acc; if(accKey===null||$('grille').dataset.last!==$('grille').value||$('grille').dataset.seg!==seg){accKey=dk;}
+    $('grille').dataset.last=$('grille').value; $('grille').dataset.seg=seg;
+    $('accsel').value=accKey; setAcc();
+    // puissances et énergies
+    if(seg==='C5'){
+      var isB=st.mode==='base';
+      h+='<h2>Votre option actuelle</h2><div class="tabs modes" role="group" aria-label="Mode de saisie"><button type="button" id="m-base" aria-pressed="'+isB+'">Tarif Base · un seul total</button><button type="button" id="m-cls" aria-pressed="'+!isB+'">Par plage horaire</button></div>';
+      h+='<p class="note hint">'+(isB?'Le tarif Base facture tous les kWh au même prix : saisissez votre consommation totale. Toutes les options (Base, Heures pleines / creuses, CU4, MU4, LU) sont comparées ; pour celles qui ont plusieurs prix du kWh, saisissez les kWh par plage (le total se met à jour), ou modifiez le total pour ventiler au prorata.':'Saisissez la consommation de chaque plage pour comparer toutes les options, dont Heures pleines / creuses. HPH et HCH : heures pleines et creuses de saison haute (hiver). HPB et HCB : heures pleines et creuses de saison basse (été).')+'</p>';
+      h+='<h2>Puissance souscrite</h2><label for="p0"><span>Puissance en kVA (3, 6, 9, 12, 15, 18, 24, 30 ou 36) '+RQ+'</span><input id="p0" type="number" min="1" max="36" step="1" list="kvalist"></label><datalist id="kvalist"><option value="3"><option value="6"><option value="9"><option value="12"><option value="15"><option value="18"><option value="24"><option value="30"><option value="36"></datalist>';
+      if(isB){
+        h+='<h2>Consommation</h2><label for="etot"><span>Consommation totale sur la période (kWh) '+RQ+'</span>'+numIn('etot',st.tot,10)+'</label>';
+        var vs=baseE(st);
+        h+='<h2>Volumes par plage (kWh) · facultatif</h2><div class="cls"><span class="hd">Plage</span><span class="hd">Énergie (kWh)</span><span class="hd">Part</span>';
+        cls.forEach(function(c,i){h+='<span class="nm">'+c+'</span>'+numIn('s'+i,vs[i],1)+'<span class="nm" id="sk'+i+'"></span>'});
+        h+='</div><p class="note" id="shnote"></p>';
+      }else{
+        h+='<h2>Consommation par plage, sur la période (kWh) '+RQ+'</h2><p class="note">Saisissez 0 pour une plage sans consommation.</p><div class="cls">';
+        cls.forEach(function(c,i){h+='<span class="nm">'+c+'</span>'+numIn('e'+i,st.E[i],10)+'<span></span>'});
+        h+='</div>';
+      }
+    }else{
+      h+='<h2>Puissances souscrites ('+g.unit+') et énergie sur la période (kWh)</h2><div class="cls"><span class="hd">Classe</span><span class="hd">Puissance '+RQ+'</span><span class="hd">Énergie '+RQ+'</span>';
+      cls.forEach(function(c,i){h+='<span class="nm">'+c+'</span>'+numIn('p'+i,st.P[i],1)+numIn('e'+i,st.E[i],10)});
+      h+='</div><p class="note">Saisissez 0 pour une classe sans consommation.</p>';
+    }
+    $('psblock').innerHTML=h;
+    var dv=dates(), d='';
+    if(seg==='C4'){ d='<h2>Dépassements · facultatif</h2><label for="d0">Durée totale de dépassement de la PS (heures sur l\'année)'+numIn('d0',st.D[0]||0,0.5)+'</label>'; if(usesT6(dv)) d+=reacHtml(st,dv); }
+    if(seg==='C2'){ d='<h2>Dépassements : √(Σ ΔP²) par classe (kW) · facultatif</h2><div class="cls">'; cls.forEach(function(c,i){d+='<span class="nm">'+c+'</span>'+numIn('d'+i,st.D[i]||0,1)+'<span></span>'}); d+='</div>'+reacHtml(st,dv); }
+    $('dep').innerHTML=d;
+    restoreRaw('psblock'); restoreRaw('dep'); builtSeg=seg;
+    if(seg==='C5'){
+      ['base','cls'].forEach(function(m){ $('m-'+m).addEventListener('click',function(){ st.mode=m; build(); }); });
+    }
+    $('paramnote').innerHTML=(seg==='C5'&&g.fta.MUDT?'Heures pleines / creuses (MUDT) : '+nf(g.fta.MUDT.c[0],2)+' c€/kWh en heures pleines, '+nf(g.fta.MUDT.c[1],2)+' c€/kWh en heures creuses. ':'')+
+      ($('grille').value==='old'?'Mode anciens codes : CG, CC, CTA 21,93 %, et pour le C5 TVA 5,5 % sur la part fixe.':'')+
+      (usesT6(dv)?'TURPE 6 (grilles du 01/08/2022, du 01/08/2023, du 01/11/2024 et du 01/02/2025) : CTA 21,93 %'+(seg==='C5'?', TVA à 5,5 % sur la part fixe (CG, CC, soutirage fixe, CTA) et 20 % sur le reste':'')+'. L\'accise est une valeur nationale (hors éventuelle part communale applicable jusqu\'au 31/01/2024), à vérifier avec votre facture.':'');
+    Array.prototype.forEach.call($('psblock').querySelectorAll('input'),function(el){el.addEventListener('input',read)});
+    Array.prototype.forEach.call($('dep').querySelectorAll('input'),function(el){el.addEventListener('input',read)});
+    buildOpt();
+    lastT6=t6key(dv);
+    render();
+  }
+  function read(ev){
+    var g=grid()[seg], st=state[seg], n=seg==='C5'?1:g.cls.length;
+    for(var i=0;i<n;i++) st.P[i]=parseFloat($('p'+i).value)||0;
+    if(seg==='C5'&&st.mode==='base'){
+      if(ev&&ev.target&&/^s\d$/.test(ev.target.id)) st.vt=true;
+      var V0=baseE(st), sV=V0.reduce(function(a,b){return a+b},0), T=parseFloat($('etot').value)||0;
+      if(ev&&ev.target&&ev.target.id==='etot'){ st.tot=T; st.V=V0.map(function(v){return sV>0?v*T/sV:T/4}); st.V.forEach(function(v,i){$('s'+i).value=T>0?Math.round(v*100)/100:''}); }
+      else{ st.V=[0,1,2,3].map(function(i){return parseFloat($('s'+i).value)||0}); st.tot=st.V.reduce(function(a,b){return a+b},0); $('etot').value=st.tot>0?Math.round(st.tot*100)/100:''; }
+    }
+    else for(i=0;i<g.cls.length;i++) st.E[i]=parseFloat($('e'+i).value)||0;
+    if(seg==='C4') st.D[0]=parseFloat($('d0').value)||0;
+    if(seg==='C2'){ for(i=0;i<5;i++) st.D[i]=parseFloat($('d'+i).value)||0; }
+    if($('rq')){ st.R=parseFloat($('rq').value)||0; var rv=parseFloat($('rp').value)||0, d0=dates(); st.rp=(d0&&Math.abs(rv-rpDef(d0))<1e-9)?null:rv; }
+    render();
+  }
+  /* Détail ligne par ligne : période, quantité, prix unitaire, montant */
+  function compute(key,ctr,x){
+    var d=x.d, epcs=splitDates(d.eFrom,d.eTo,boundsE()), fgroups=[];
+    if(d.mode==='reprise') fgroups.push({k:'Reprise',from:d.rFrom,to:d.rTo,sg:-1});
+    if(d.mode!=='echoir') fgroups.push({k:'Echu',from:d.eFrom,to:d.eTo,sg:1});
+    if(d.mode!=='echu') fgroups.push({k:'Echoir',from:d.fFrom,to:d.fTo,sg:1});
+    var tot=epcs.reduce(function(s,p){return s+p.days},0), sh=epcs.map(function(p){return p.days/tot});
+    if(epcs.length===2&&x.pct!=null){ sh=[x.pct/100,1-x.pct/100]; }
+    var Z=[0,0,0,0,0], r={cg:0,cc:0,csf:0,csv:0,cmdps:0,reac:0,acc:0,kwh:0,cta:0,eP:[],fP:[],warn:[]};
+    epcs.forEach(function(p,i){
+      var gp=gridAt(p.from), acc=accAt(p.from), Ei=x.E.map(function(e){return e*sh[i]}), Di=(x.D||[]).map(function(e){return e*sh[i]});
+      var rpi=(x.rpUser==null&&isT6(gp)&&gp[seg]&&gp[seg].rp)?gp[seg].rp:x.rp;
+      var q=calc(seg,gp,ctr,key,{P:x.P,E:Ei,D:Di,acc:acc,days:p.days,R:(x.R||0)*sh[i],rp:rpi});
+      r.csv+=q.csv; r.cmdps+=q.cmdps; r.reac+=q.reac; r.acc+=q.acc; r.kwh+=q.kwh;
+      if(i===0) r.warn=q.warn;
+      r.eP.push({p:p,g:gp[seg],r:q,acc:acc,E:Ei,D:Di,sh:sh[i]});
+    });
+    fgroups.forEach(function(G){ splitDates(G.from,G.to,G.k==='Reprise'?[]:boundsF()).forEach(function(p){
+      var gp=gridAt(p.from), q=calc(seg,gp,ctr,key,{P:x.P,E:Z,D:Z,acc:0,days:p.days,m:p.m,rem:p.rem,yd:p.yd}), sg=G.sg;
+      r.cg+=sg*q.cg; r.cc+=sg*q.cc; r.csf+=sg*q.csf; r.cta+=sg*q.cta;
+      q.inp={days:p.days,m:p.m,rem:p.rem,yd:p.yd}; r.fP.push({p:p,g:gp[seg],r:q,sg:sg,k:G.k});
+    }); });
+    r.fixe=r.cg+r.cc+r.csf; r.ht=r.fixe+r.csv+r.cmdps+r.reac; r.htva=r.ht+r.cta+r.acc;
+    r.tva=r.eP[0].g.tvaSplit?(r.fixe+r.cta)*0.055+(r.csv+r.acc)*TVA:r.htva*TVA;
+    r.ttc=r.htva+r.tva;
+    return r;
+  }
+  function pdesc(p){return fr(p.from)+' → '+fr(p.to)}
+  function nf(x,dec){return x.toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+  function nfx(x,max){return x.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:max})}
+  /* ---------- Détail des calculs : clic sur une ligne de « Détail de la facture » ---------- */
+  var DETX=[], detSel=null;
+  function dcBox(title,intro,steps,res){
+    return "<h3>"+title+"</h3>"+(intro?"<p class='dc-in'>"+intro+"</p>":"")+
+      (steps.length?"<ol class='dc-st'>"+steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>":"")+
+      (res?"<div class='dc-res'>"+res+"</div>":"")+
+      "<p class='dc-note'>Valeurs affichées arrondies. Le calcul n'arrondit que le prix journalier (5 décimales), comme sur les factures Enedis.</p>";
+  }
+  function dcTable(head,body){
+    return "<div class='tw'><table class='dc-t'><tr>"+head.map(function(h){return "<th>"+h+"</th>"}).join("")+"</tr>"+
+      body.map(function(r){return "<tr"+(r.cls?" class='"+r.cls+"'":"")+">"+r.c.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>";
+  }
+  /* Prorata d'une composante fixe : même logique que fixAmt, mais commentée étape par étape */
+  function fixCalc(b,p,u){
+    var yd=p.yd, d5=Math.round(b/yd*1e5)/1e5, s=[], amt=fixAmt(b,p);
+    s.push("Prix annuel de la grille : <b>"+nf(b,2)+" €"+u+"</b> par an. Année de référence : "+yd+" jours.");
+    if(p.m>0&&p.rem===0&&p.m%12===0){
+      s.push("Période de "+p.m+" mois pleins (multiple de 12) : prix annuel × "+p.m+" / 12 = "+nf(b,2)+" × "+p.m+" / 12 = <b>"+nf(amt,4)+" €"+u+"</b>.");
+    }else if(p.m===0&&p.rem===yd){
+      s.push("Année pleine : on retient le prix annuel, soit <b>"+nf(amt,4)+" €"+u+"</b>.");
+    }else{
+      if(p.m>0) s.push("Mois entiers ("+p.m+") : chaque mois compte 30,5 jours. Prix annuel / "+yd+" × 30,5 × "+p.m+" = "+nf(b,2)+" / "+yd+" × 30,5 × "+p.m+" = "+nf(b/yd*30.5*p.m,4)+" €"+u+".");
+      if(p.rem>0) s.push("Jours en plus ("+p.rem+") : prix journalier arrondi à 5 décimales ("+nf(b,2)+" / "+yd+" = "+nf(d5,5)+" €"+u+"/jour) × "+p.rem+" = "+nf(d5*p.rem,4)+" €"+u+".");
+      s.push("Prix retenu pour la période : <b>"+nf(amt,4)+" €"+u+"</b>.");
+    }
+    return {s:s,amt:amt};
+  }
+  function detailHtml(key,ctr,x,r,baseMode){
+    var rows=[], i, any, g0=r.eP[0].g, n=g0.cls.length, unit=g0.unit, P=x.P, multi=r.eP.length>1;
+    var BLK={Reprise:'reprise',Echu:'échu',Echoir:'à échoir'};
+    function add(l,p,q,u,a,fl,ex){ rows.push([l,p,q,u,a,fl,ex]); }
+    function introE(e){ return "Période : "+pdesc(e.p)+" ("+e.p.days+" jours) · Grille : "+gridLabel(e.p.from)+" · Option : "+fl(seg,key); }
+    function introF(e){ return "Période : "+pdesc(e.p)+" ("+e.p.days+" jours) · Grille : "+gridLabel(e.p.from)+" · Option : "+fl(seg,key)+(x.d.mode==='echu'?'':" · Bloc : "+BLK[e.k]); }
+    function splitStep(e,inTot,qty,u){ return multi?"Quantité saisie "+nf(inTot,0)+" "+u+" × part de la période ("+nf(e.sh*100,1)+" %, "+e.p.days+" j sur la période totale) = "+nf(qty,0)+" "+u+".":null; }
+    function steps(a){ return a.filter(function(s){return s}); }
+    var sumIn=x.E.reduce(function(a,b){return a+b},0);
+
+    add('Transport et acheminement (HT)','','','','',2);
+
+    /* --- Soutirage variable --- */
+    any=false;
+    r.eP.forEach(function(e){ var f=e.g.fta[key];
+      if(baseMode&&uniform(f)){ var tk=e.E.reduce(function(a,b){return a+b},0); if(tk>0){ any=true; var c0=(f.c[0]||0)/100, a0=c0*tk;
+        add('Composante de soutirage variable Base',pdesc(e.p),nf(tk,0)+' kWh',nf(c0,5)+' €/kWh',a0,0,
+          dcBox('Composante de soutirage variable Base',introE(e),steps([
+            "Option à prix unique : tous les kWh coûtent le même prix, les consommations des plages sont additionnées.",
+            splitStep(e,sumIn,tk,'kWh'),
+            "Prix de la composante : "+nf(f.c[0],2)+" c€/kWh ÷ 100 = <b>"+nf(c0,5)+" €/kWh</b>.",
+            "Montant = quantité × prix unitaire = "+nf(tk,0)+" kWh × "+nf(c0,5)+" €/kWh."]),"= <b>"+fmt(a0)+"</b>")); } return; }
+      for(i=0;i<n;i++){ if(e.E[i]>0){ any=true; var c=(f.c[i]||0)/100, a1=c*e.E[i];
+        add('Composante de soutirage variable '+e.g.cls[i]+(baseMode?' (selon plages)':''),pdesc(e.p),nf(e.E[i],0)+' kWh',nf(c,5)+' €/kWh',a1,0,
+          dcBox('Composante de soutirage variable '+e.g.cls[i],introE(e),steps([
+            "Plage horaire "+e.g.cls[i]+" : on applique le prix propre à cette plage.",
+            splitStep(e,x.E[i],e.E[i],'kWh'),
+            "Prix de la composante : "+nf(f.c[i],2)+" c€/kWh ÷ 100 = <b>"+nf(c,5)+" €/kWh</b>.",
+            "Montant = quantité × prix unitaire = "+nf(e.E[i],0)+" kWh × "+nf(c,5)+" €/kWh."]),"= <b>"+fmt(a1)+"</b>")); } } });
+    if(!any) add('Composante de soutirage variable','','0 kWh','',0,0,
+      dcBox('Composante de soutirage variable','',["Aucune consommation saisie : quantité 0 kWh × prix unitaire = 0 €."],"= <b>"+fmt(0)+"</b>"));
+
+    var pu=function(b,p,u){return (p.m>0||p.days===p.yd)?nf(b,2)+' €'+u+'/an':nf(Math.round(b/p.yd*1e5)/1e5,5)+' €'+u+'/jour'};
+    var sfx=function(e){return x.d.mode==='echu'?'':' - '+e.k}, dq=function(e){var p=e.p; if(p.m>0) return nf(e.sg*p.m,0)+' mois'+(p.rem>0?' + '+nf(e.sg*p.rem,0)+' jour'+(p.rem>1?'s':''):''); return nf(e.sg*p.days,0)+' jour'+(p.days>1?'s':'')};
+    var sgn=function(e){return e.sg<0?"Reprise : la part fixe déjà payée d'avance est remboursée, le montant est donc négatif (× −1).":null};
+
+    /* --- Comptage, gestion --- */
+    r.fP.forEach(function(e){ var fc=fixCalc(e.g.cc,e.p,''), a=e.sg*e.r.cc;
+      add('Composante de comptage'+sfx(e),pdesc(e.p),dq(e),pu(e.g.cc,e.p,'')+'',a,0,
+        dcBox('Composante de comptage'+sfx(e),introF(e),steps(fc.s.concat([sgn(e)])),"= <b>"+fmt(a)+"</b>")); });
+    r.fP.forEach(function(e){ var fc=fixCalc(e.g.cg[ctr],e.p,''), a=e.sg*e.r.cg;
+      add('Composante de gestion'+sfx(e),pdesc(e.p),dq(e),pu(e.g.cg[ctr],e.p,''),a,0,
+        dcBox('Composante de gestion'+sfx(e),introF(e)+" · Contrat : "+(ctr==='CU'?'contrat unique':'CARD'),steps(fc.s.concat([sgn(e)])),"= <b>"+fmt(a)+"</b>")); });
+
+    /* --- Soutirage fixe --- */
+    r.fP.forEach(function(e){ var f=e.g.fta[key], a=e.sg*e.r.csf, ttl='Composante de soutirage fixe'+sfx(e);
+      if(seg==='C5'){
+        var fc=fixCalc(f.b,e.p,'/'+unit), pr=fc.amt;
+        add(ttl,pdesc(e.p),nf(P[0],0)+' '+unit+' × '+dq(e),pu(f.b,e.p,'/'+unit),a,0,
+          dcBox(ttl,introF(e),steps(fc.s.concat([
+            "Puissance souscrite : <b>"+nf(P[0],0)+" "+unit+"</b>.",
+            "Montant = puissance × prix pour la période = "+nf(P[0],0)+" × "+nf(pr,4)+" €/"+unit+".",sgn(e)])),"= <b>"+fmt(a)+"</b>"));
+      }else{
+        var dp=Math.round(f.b[0]/e.p.yd*1e5)/1e5, qj=dp>0?a/dp:0, fc0=fixCalc(f.b[0],e.p,'/'+unit), body=[], tot=0, k;
+        for(k=0;k<n;k++){ var dP=k===0?P[0]:P[k]-P[k-1], prk=fixAmt(f.b[k],e.p), ak=dP*prk; tot+=ak;
+          body.push({c:[e.g.cls[k],nf(P[k],0)+' '+unit,nf(dP,0)+' '+unit,nf(f.b[k],2)+' €/'+unit+'/an',nf(prk,4)+' €/'+unit,fmt(ak)]}); }
+        body.push({cls:'tot',c:['Total','','','','',fmt(tot)]});
+        add(ttl,pdesc(e.p),nfx(qj,2)+' '+unit+'.j',nf(dp,5)+' €/'+unit+'.j',a,0,
+          dcBox(ttl,introF(e),steps([
+            "Le soutirage fixe se calcule par tranche : chaque classe est facturée sur la puissance supplémentaire (ΔP = puissance de la classe − puissance de la classe précédente), à son propre prix annuel.",
+            "Mise au prorata de la période, illustrée avec la 1re classe ("+e.g.cls[0]+") :"].concat(fc0.s,[
+            "Calcul par classe : "+dcTable(['Classe','Puissance souscrite','ΔP','Prix annuel','Prix pour la période','Montant'],body),
+            "La ligne de facture exprime ce total en "+unit+".jour au prix journalier de la 1re classe : "+nf(a,2)+" € ÷ "+nf(dp,5)+" €/"+unit+".j = "+nfx(qj,2)+" "+unit+".j.",sgn(e)])),"= <b>"+fmt(a)+"</b>"));
+      } });
+
+    /* --- Dépassements --- */
+    if(seg==='C4'){ r.eP.forEach(function(e){ var a=e.r.cmdps;
+      add('Dépassements de puissance',pdesc(e.p),nf(e.D[0]||0,1)+' h',nf(e.g.cmdps,2)+' €/h',a,0,
+        dcBox('Dépassements de puissance',introE(e),steps([
+          "Durée de dépassement saisie : "+nf(x.D[0]||0,1)+" h.",
+          multi?"× part de la période ("+nf(e.sh*100,1)+" %) = "+nf(e.D[0]||0,1)+" h.":null,
+          "Prix d'une heure de dépassement (CMDPS) : <b>"+nf(e.g.cmdps,2)+" €/h</b>.",
+          "Montant = durée × prix = "+nf(e.D[0]||0,1)+" h × "+nf(e.g.cmdps,2)+" €/h."]),"= <b>"+fmt(a)+"</b>")); }); }
+    else if(seg==='C2'){
+      any=false;
+      r.eP.forEach(function(e){ var f=e.g.fta[key]; for(i=0;i<n;i++){ if((e.D[i]||0)>0){ any=true; var pk=0.04*f.b[i], a=pk*e.D[i];
+        add('Dépassements de puissance '+e.g.cls[i],pdesc(e.p),nf(e.D[i],0)+' kW',nf(pk,4)+' €/kW',a,0,
+          dcBox('Dépassements de puissance '+e.g.cls[i],introE(e),steps([
+            "Dépassement de la classe "+e.g.cls[i]+" saisi : "+nf(x.D[i]||0,0)+" kW (√ de la somme des carrés des dépassements).",
+            multi?"× part de la période ("+nf(e.sh*100,1)+" %) = "+nf(e.D[i],0)+" kW.":null,
+            "Prix du dépassement : 4 % × prix annuel du soutirage de la classe = 0,04 × "+nf(f.b[i],2)+" €/kW/an = <b>"+nf(pk,4)+" €/kW</b>.",
+            "Montant = dépassement × prix = "+nf(e.D[i],0)+" kW × "+nf(pk,4)+" €/kW."]),"= <b>"+fmt(a)+"</b>")); } } });
+      if(!any) add('Dépassements de puissance','','','',0,0,
+        dcBox('Dépassements de puissance','',["Aucun dépassement saisi : montant = 0 €."],"= <b>"+fmt(0)+"</b>"));
+    }
+
+    /* --- Énergie réactive --- */
+    r.eP.forEach(function(e){ if(e.r.reac){ var kv=e.r.reac/(e.r.rp||1);
+      add('Énergie réactive',pdesc(e.p),nf(kv,1)+' kvarh',nf(e.r.rp,5)+' €/kvarh',e.r.reac,0,
+        dcBox('Énergie réactive',introE(e),steps([
+          "Quantité de kvarh facturée, reprise de la facture (énergie absorbée au-delà de tg φ = 0,40) : "+nf(x.R||0,1)+" kvarh.",
+          multi?"× part de la période ("+nf(e.sh*100,1)+" %) = "+nf(kv,1)+" kvarh.":null,
+          "Prix : <b>"+nf(e.r.rp,5)+" €/kvarh</b>.",
+          "Montant = quantité × prix = "+nf(kv,1)+" × "+nf(e.r.rp,5)+"."]),"= <b>"+fmt(e.r.reac)+"</b>")); } });
+
+    /* --- Total transport --- */
+    var tb=[{c:['Soutirage variable',fmt(r.csv)]},{c:['Comptage',fmt(r.cc)]},{c:['Gestion',fmt(r.cg)]},{c:['Soutirage fixe (puissance)',fmt(r.csf)]}];
+    if(seg!=='C5'){ tb.push({c:['Dépassements de puissance',fmt(r.cmdps)]}); tb.push({c:['Énergie réactive',fmt(r.reac)]}); }
+    tb.push({cls:'tot',c:['Total transport et acheminement',fmt(r.ht)]});
+    add('Total transport et acheminement','','','',r.ht,1,
+      dcBox('Total transport et acheminement','',[ "Somme des composantes ci-dessous (les montants de reprise éventuels sont déjà déduits) :"+dcTable(['Composante','Montant'],tb) ],"= <b>"+fmt(r.ht)+"</b>"));
+
+    add('Contributions et taxes liées à l\'énergie (HT)','','','','',2);
+
+    /* --- CTA --- */
+    if(r.fP.length){
+      var cf=r.fP.reduce(function(a,e){return e.p.from<a?e.p.from:a},r.fP[0].p.from), ct=r.fP.reduce(function(a,e){return e.p.to>a?e.p.to:a},r.fP[0].p.to);
+      var rates=[]; r.fP.forEach(function(e){ if(rates.indexOf(e.g.cta)<0) rates.push(e.g.cta); });
+      var rate=rates.length===1?rates[0]:(r.fixe!==0?r.cta/r.fixe:0);
+      add('Contribution Tarifaire d\'Acheminement (CTA)',pdesc({from:cf,to:ct}),'part fixe '+nf(r.fixe,2)+' €',nf(rate*100,2)+' %',r.cta,0,
+        dcBox('Contribution Tarifaire d\'Acheminement (CTA)',"Période : "+pdesc({from:cf,to:ct}),[
+          "La CTA est un pourcentage de la part fixe du TURPE : gestion + comptage + soutirage fixe (reprise, échu et à échoir additionnés).",
+          "Part fixe nette :"+dcTable(['Composante','Montant'],[{c:['Gestion',fmt(r.cg)]},{c:['Comptage',fmt(r.cc)]},{c:['Soutirage fixe (puissance)',fmt(r.csf)]},{cls:'tot',c:['Part fixe',fmt(r.fixe)]}]),
+          "Taux de la CTA : <b>"+nf(rate*100,2)+" %</b>"+(rates.length>1?" (taux moyen, la période chevauche deux grilles)":"")+".",
+          "Montant = part fixe × taux = "+nf(r.fixe,2)+" € × "+nf(rate*100,2)+" %."],"= <b>"+fmt(r.cta)+"</b>"));
+    }
+
+    /* --- Accise --- */
+    r.eP.forEach(function(e){
+      add('Accise sur l\'électricité',pdesc(e.p),nf(e.r.kwh,0)+' kWh',nf(e.acc/1000,5)+' €/kWh',e.r.acc,0,
+        dcBox('Accise sur l\'électricité',"Période : "+pdesc(e.p)+" ("+e.p.days+" jours)",steps([
+          splitStep(e,sumIn,e.r.kwh,'kWh'),
+          "Taux d'accise retenu : "+nf(e.acc,2)+" €/MWh ÷ 1 000 = <b>"+nf(e.acc/1000,5)+" €/kWh</b>.",
+          "Montant = énergie × taux = "+nf(e.r.kwh,0)+" kWh × "+nf(e.acc/1000,5)+" €/kWh."]),"= <b>"+fmt(e.r.acc)+"</b>")); });
+
+    /* --- Totaux --- */
+    add('Total HT','','','',r.htva,1,
+      dcBox('Total HT','',[ "Somme du total transport, de la CTA et de l'accise :"+dcTable(['Élément','Montant'],[{c:['Total transport et acheminement',fmt(r.ht)]},{c:['CTA',fmt(r.cta)]},{c:['Accise',fmt(r.acc)]},{cls:'tot',c:['Total HT',fmt(r.htva)]}]) ],"= <b>"+fmt(r.htva)+"</b>"));
+    if(g0.tvaSplit){
+      var b55=r.fixe+r.cta, b20=r.csv+r.acc;
+      add('TVA','','','5,5 % fixe, 20 % reste',r.tva,0,
+        dcBox('TVA',"TVA à taux réduit sur la part fixe (cas C5).",[
+          "Part fixe (gestion + comptage + soutirage fixe + CTA) : "+nf(b55,2)+" € × 5,5 % = "+nf(b55*0.055,2)+" €.",
+          "Énergie et accise (soutirage variable + accise) : "+nf(b20,2)+" € × 20 % = "+nf(b20*TVA,2)+" €.",
+          "TVA = "+nf(b55*0.055,2)+" + "+nf(b20*TVA,2)+"."],"= <b>"+fmt(r.tva)+"</b>"));
+    }else{
+      add('TVA','','base '+nf(r.htva,2)+' €','20 %',r.tva,0,
+        dcBox('TVA',"TVA à 20 % sur l'ensemble de la facture.",[
+          "Base = total HT = "+nf(r.htva,2)+" €.","TVA = base × 20 % = "+nf(r.htva,2)+" × 0,20."],"= <b>"+fmt(r.tva)+"</b>"));
+    }
+    add('Total TTC','','','',r.ttc,1,
+      dcBox('Total TTC','',[ "Total TTC = total HT + TVA = "+nf(r.htva,2)+" € + "+nf(r.tva,2)+" €." ],"= <b>"+fmt(r.ttc)+"</b>"));
+
+    var h='<tr><th>Ligne</th><th>Période</th><th>Quantité</th><th>Prix unitaire</th><th>Montant</th></tr>';
+    DETX=[];
+    rows.forEach(function(y){
+      if(y[5]===2){h+='<tr class="sec"><td colspan="5">'+y[0]+'</td></tr>';return;}
+      var k=y[0]+'|'+y[1], on=(detSel===k);
+      DETX.push({k:k,ex:y[6]});
+      h+='<tr class="clk'+(y[5]?' tot':'')+(on?' sel':'')+'" data-i="'+(DETX.length-1)+'" tabindex="0" role="button" aria-controls="detcalc" aria-expanded="'+on+'" title="Cliquer pour afficher le détail du calcul"><td>'+y[0]+'</td><td>'+y[1]+'</td><td>'+y[2]+'</td><td>'+y[3]+'</td><td>'+fmt(y[4])+'</td></tr>';
+    });
+    return h;
+  }
+  /* Affiche (ou masque) le bloc de détail sous le tableau selon la ligne sélectionnée */
+  function detShow(){
+    var box=$('detcalc'), found=-1, i;
+    for(i=0;i<DETX.length;i++){ if(DETX[i].k===detSel){found=i;break;} }
+    Array.prototype.forEach.call($('det').querySelectorAll('tr.clk'),function(tr){ var on=(+tr.getAttribute('data-i')===found); tr.classList.toggle('sel',on); tr.setAttribute('aria-expanded',on?'true':'false'); });
+    if(found<0){ detSel=null; box.hidden=true; box.innerHTML=''; return; }
+    box.innerHTML='<div class="dc-hd"><span>Détail du calcul de la ligne sélectionnée</span><button type="button" id="dcclose" aria-label="Fermer le détail du calcul">Fermer ✕</button></div><div class="dc-bd">'+DETX[found].ex+'</div>';
+    box.hidden=false;
+    $('dcclose').onclick=function(){ detSel=null; detShow(); };
+  }
+  function detPick(tr){
+    if(!tr) return;
+    var d=DETX[+tr.getAttribute('data-i')]; if(!d) return;
+    detSel=(detSel===d.k)?null:d.k; detShow();
+    if(detSel) $('detcalc').scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  $('det').addEventListener('click',function(e){ detPick(e.target.closest&&e.target.closest('tr.clk')); });
+  $('det').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ var tr=e.target.closest&&e.target.closest('tr.clk'); if(tr){ e.preventDefault(); detPick(tr); } } });
+  function describe(pcs,withAcc){
+    return pcs.map(function(p){ var s=fr(p.from)+' → '+fr(p.to)+' : '+p.days+' j';
+      if($('grille').value==='auto') s+=', grille '+gridLabel(p.from);
+      if(withAcc) s+=', accise '+nf(accAt(p.from),2)+' €/MWh';
+      return s}).join(' ; ');
+  }
+  function pctVal(){ if($('splitrow').hidden) return null; var v=$('esplit').value; if(v==='') return null; v=parseFloat(v); return isNaN(v)?null:Math.min(100,Math.max(0,v)); }
+  function syncDates(reset){
+    var mode=$('fmode').value, ech=mode!=='echu'; $('fixrow').hidden=!ech; $('reprow').hidden=mode!=='reprise';
+    var ta=pd($('pfrom').value), tb=pd($('pto').value), ok=ta!==null&&tb!==null&&tb>=ta;
+    if(ok&&ech){
+      var f0=addDays($('pto').value,1);
+      if(reset||pd($('ffrom').value)===null||pd($('fto').value)===null){ $('ffrom').value=f0; $('fto').value=mode==='reprise'?addDays(f0,29):addDays(addMonths(f0,1),-1); }
+      if(mode==='reprise'&&(reset||pd($('rfrom').value)===null||pd($('rto').value)===null)){ $('rfrom').value=$('pfrom').value; $('rto').value=addDays($('pfrom').value,29); }
+    }
+    var d=dates();
+    if(!d){ $('pnote').textContent=derr.indexOf('Renseignez')===0?'':derr; $('splitrow').hidden=true; $('echnote').textContent=''; return; }
+    $('days').value=d.eDays; setAcc();
+    var ep=splitDates(d.eFrom,d.eTo,boundsE()), t='Période de '+d.eDays+' jours.';
+    if(d.eDays>366) t+=' Attention : plus d\'un an.';
+    if(ep.length>1) t+=' Elle chevauche un changement de grille ou d\'accise, le calcul est découpé en '+ep.length+' parties, au prorata des jours : '+describe(ep,true)+'.';
+    if(ep.length===1&&$('grille').value!=='old') t+=' Grille appliquée : '+gridLabel(ep[0].from)+'.';
+    var GR={t6a:['2022-08-01','2023-07-31'],t6:['2023-08-01','2024-10-31'],t6b:['2024-11-01','2025-01-31'],t6c:['2025-02-01','2025-07-31']}[$('grille').value];
+    if(GR&&(d.eFrom<GR[0]||d.eTo>GR[1])) t+=' Attention : la grille choisie est appliquée hors de sa période de validité ('+fr(GR[0])+' → '+fr(GR[1])+'), résultat indicatif.';
+    $('pnote').textContent=t;
+    if(ep.length===2){
+      $('splitrow').hidden=false; var pr=100*ep[0].days/d.eDays;
+      $('esplit').placeholder=nf(pr,1).replace(',','.')+' (prorata)';
+      $('splitnote').textContent='Sans valeur, la consommation saisie est répartie au prorata des jours ('+nf(pr,1)+' % jusqu\'au '+fr(ep[0].to)+'). Si votre relevé donne la répartition réelle, saisissez la part de la 1re partie.';
+    }else{ $('splitrow').hidden=true; $('esplit').value=''; }
+    var n='';
+    if(mode==='echoir') n='Énergie et accise : du '+fr(d.eFrom)+' au '+fr(d.eTo)+' ('+d.eDays+' j). Part fixe à échoir : du '+fr(d.fFrom)+' au '+fr(d.fTo)+' ('+d.fDays+' j).';
+    if(mode==='reprise') n='Énergie, accise et part fixe échue : du '+fr(d.eFrom)+' au '+fr(d.eTo)+' ('+d.eDays+' j). Reprise de la part fixe payée d\'avance : du '+fr(d.rFrom)+' au '+fr(d.rTo)+' ('+d.rDays+' j, montants négatifs). Nouvelle part fixe à échoir : du '+fr(d.fFrom)+' au '+fr(d.fTo)+' ('+d.fDays+' j). Par défaut 30 jours, modifiable.';
+    if(ech){ var fp=splitDates(d.fFrom,d.fTo,boundsF()); if(fp.length>1) n+=' La part à échoir chevauche un changement de grille : '+describe(fp,false)+'.'; }
+    $('echnote').textContent=n;
+  }
+  /* ---------- Champs obligatoires ---------- */
+  function F(id){ var e=$(id); return !!e&&String(e.value).trim()!==''; }
+  function N(id){ var e=$(id); if(!e) return null; var v=parseFloat(String(e.value).replace(',','.')); return isNaN(v)?null:v; }
+  function nok(x){ return !x.ok; }
+  function reqMain(){
+    var L=[], g=grid()[seg], cls=g.cls;
+    function add(id,grp,lab,ok){ L.push({id:id,g:grp,l:lab,ok:!!ok}); }
+    add('pfrom','Période facturée','date de début',F('pfrom'));
+    add('pto','Période facturée','date de fin',F('pto'));
+    var fm=$('fmode').value, dok=F('pfrom')&&F('pto');
+    if(dok&&fm!=='echu'){ add('ffrom','Part fixe à échoir (options avancées)','début',F('ffrom')); add('fto','Part fixe à échoir (options avancées)','fin',F('fto')); }
+    if(dok&&fm==='reprise'){ add('rfrom','Reprise de la part fixe (options avancées)','début',F('rfrom')); add('rto','Reprise de la part fixe (options avancées)','fin',F('rto')); }
+    add('ctr','Type de contrat','',F('ctr'));
+    add('fta','Option actuelle (FTA)','',F('fta'));
+    var sum=0, allf=true;
+    if(seg==='C5'){
+      var p=N('p0'); add('p0','Puissance souscrite (kVA, supérieure à 0)','',p!==null&&p>0);
+      if(state.C5.mode==='base'){ var t=N('etot'); add('etot','Consommation totale (kWh, supérieure à 0)','',t!==null&&t>0); }
+      else{
+        cls.forEach(function(c,i){ var v=N('e'+i); if(v===null||v<0) allf=false; else sum+=v; add('e'+i,'Consommation par plage (kWh, 0 si aucune)',c,v!==null&&v>=0); });
+        if(allf&&sum<=0) add('e0','Au moins une plage avec une consommation supérieure à 0','',false);
+      }
+    }else{
+      cls.forEach(function(c,i){ var v=N('p'+i); add('p'+i,'Puissances souscrites ('+g.unit+', supérieures à 0)',c,v!==null&&v>0); });
+      cls.forEach(function(c,i){ var v=N('e'+i); if(v===null||v<0) allf=false; else sum+=v; add('e'+i,'Consommations sur la période (kWh, 0 si aucune)',c,v!==null&&v>=0); });
+      if(allf&&sum<=0) add('e0','Au moins une classe avec une consommation supérieure à 0','',false);
+    }
+    if(accKey==='custom') add('acc','Accise personnalisée (€/MWh)','',F('acc'));
+    return L;
+  }
+  function stepsOf(){ return $('o5_steps').value.split(/[,;\s]+/).map(Number).filter(function(x){return x>0}); }
+  function reqOpt(){
+    var L=[], g=grid()[seg];
+    function add(id,grp,lab,ok){ L.push({id:id,g:grp,l:lab,ok:!!ok}); }
+    if(seg==='C5'){
+      if(!$('o5_max')) return L;
+      add('o5_ph','Phase actuelle','',F('o5_ph'));
+      var mx=N('o5_max'); add('o5_max','Puissance maximale atteinte (kVA, supérieure à 0)','',mx!==null&&mx>0);
+      add('o5_steps','Paliers disponibles (kVA)','',stepsOf().length>0);
+    }else{
+      if(!$('o_pos')) return L;
+      var sum=0, allf=true;
+      g.cls.forEach(function(c,i){ var v=N('om'+i); if(v===null||v<0) allf=false; else sum+=v; add('om'+i,'Puissance maximale atteinte ('+g.unit+', 0 si jamais utilisée)',c,v!==null&&v>=0); });
+      if(allf&&sum<=0) add('om0','Au moins une classe avec une puissance maximale supérieure à 0','',false);
+      if($('o_pos').value==='autre'&&F('o_coup')&&F('o_cl')) add('o_tens','Tension de livraison (nécessaire car le TC n\'est pas en SNCD)','',F('o_tens'));
+    }
+    return L;
+  }
+  function todoHtml(items,title){
+    var groups=[], idx={};
+    items.forEach(function(it){ if(idx[it.g]===undefined){ idx[it.g]=groups.length; groups.push({g:it.g,ids:[],ls:[]}); } var G=groups[idx[it.g]]; G.ids.push(it.id); if(it.l) G.ls.push(it.l); });
+    var n=items.length;
+    return '<div class="t"><span>'+title+'</span><span class="cnt">'+n+' champ'+(n>1?'s':'')+' obligatoire'+(n>1?'s':'')+' à renseigner</span></div><ul>'+
+      groups.map(function(G){ return '<li><a href="#" data-f="'+G.ids.join(',')+'"><span>'+G.g+(G.ls.length?' <span class="sub">('+G.ls.join(', ')+')</span>':'')+'</span></a></li>'; }).join('')+'</ul>';
+  }
+  function paint(list){
+    var seen={};
+    list.forEach(function(it){ var el=$(it.id); if(!el) return; seen[it.id]=1; el.setAttribute('aria-required','true');
+      var bad=!it.ok&&touched[it.id]; el.classList.toggle('bad',!!bad); if(bad) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.bad'),function(el){ if(!seen[el.id]){ el.classList.remove('bad'); el.removeAttribute('aria-invalid'); } });
+    var rt=$('rq_tens'); if(rt) rt.hidden=!list.some(function(x){return x.id==='o_tens'});
+  }
+  function paintAll(){ paint(reqMain().concat(reqOpt())); }
+  document.addEventListener('focusout',function(e){ var id=e.target&&e.target.id; if(id&&!touched[id]){ touched[id]=true; paintAll(); } });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-f]'); if(!a) return; e.preventDefault();
+    var ids=a.getAttribute('data-f').split(','); ids.forEach(function(i){ touched[i]=true; });
+    var el=$(ids[0]); if(!el) return;
+    if(/^(o5_|o_|om)/.test(ids[0])) $('tb-opt').click();
+    var dt=el.closest&&el.closest('details'); if(dt) dt.open=true;
+    el.scrollIntoView({block:'center',behavior:'smooth'}); el.focus(); paintAll();
+  });
+  function render(){
+    syncDates(false);
+    var d=dates();
+    $('ftadesc').textContent=FTADESC[seg+':'+$('fta').value]||'';
+    if(d){ var t6k=t6key(d); if(t6k!==lastT6){ lastT6=t6k; build(); return; } }
+    var mm=reqMain().filter(nok);
+    paintAll();
+    var realErr=(!d&&derr&&derr.indexOf('Renseignez')!==0)?derr:'';
+    if(!d||mm.length){
+      $('alert').innerHTML=realErr?'<div class="warn">'+realErr+'</div>':'';
+      $('big').innerHTML=''; $('cmp').innerHTML=''; $('cmpnote').textContent=''; $('cmph').hidden=true; $('verdict').innerHTML=''; $('verdict').hidden=true; $('ctx').innerHTML='';
+      $('todo').hidden=!mm.length; if(mm.length) $('todo').innerHTML=todoHtml(mm,'Pour afficher le résultat, renseignez les champs obligatoires :');
+      $('det').innerHTML='<tr class="na"><td>Renseignez les champs obligatoires pour afficher le détail de la facture.</td></tr>'; DETX=[]; detSel=null; detShow();
+      $('invgate').textContent='Renseignez d\'abord les champs obligatoires (étapes 1 à 3) : la colonne « Calculateur » s\'affichera ensuite.';
+      INVROWS.forEach(function(x){ var c=$('c_'+x[0]); if(c){ c.textContent='—'; $('d_'+x[0]).textContent=''; } });
+      renderOpt();
+      return;
+    }
+    $('todo').hidden=true; $('todo').innerHTML=''; $('cmph').hidden=false; $('invgate').textContent='';
+    var g=grid()[seg], st=state[seg], baseMode=(seg==='C5'&&st.mode==='base');
+    var x={P:st.P,E:baseMode?baseE(st):st.E,D:st.D,d:d,pct:pctVal(),R:reacOn(d)?(st.R||0):0,rp:reacOn(d)?(st.rp==null?rpDef(d):st.rp):0,rpUser:reacOn(d)?st.rp:null};
+    var allKeys=ord(seg,Object.keys(g.fta)), keys=allKeys;
+    var ctr=$('ctr').value, res={}, best=null;
+    keys.forEach(function(k){res[k]=compute(k,ctr,x); if(best===null||res[k].ttc<res[best].ttc) best=k;});
+    var sel=$('fta').value; if(!res[sel]) sel=keys[0]; var r=res[sel];
+    var abo=r.fixe, annual=((d.eDays===365||d.eDays===366)&&d.mode==='echu');
+    $('ftadesc').textContent=FTADESC[seg+':'+sel]||'';
+    $('cmpnote').textContent=baseMode?'Saisie Base : toutes les options sont comparées. Pour celles qui ont plusieurs prix du kWh (badge « selon plages »), le calcul utilise les volumes par plage saisis à gauche : si ce sont des estimations, le résultat l’est aussi.':'';
+    if(baseMode&&$('sk0')){ var eb=baseE(st), sT=eb.reduce(function(a,b){return a+b},0); eb.forEach(function(v,i){$('sk'+i).textContent=sT>0?nf(100*v/sT,1)+' %':'—'}); $('shnote').textContent='Total : '+nf(sT,0)+' kWh. Seul le total compte pour Base et LU.'+(st.vt?'':' Volumes par plage non saisis : répartition à parts égales (25 % par plage) utilisée pour comparer les options à plusieurs prix du kWh. Saisissez vos volumes réels pour un résultat fiable.'); }
+    $('big').innerHTML=
+      '<div><span class="k">'+(d.mode==='echoir'?'Abonnement HT à échoir, du '+fr(d.fFrom)+' au '+fr(d.fTo):d.mode==='reprise'?'Abonnement HT net de la facture (reprise + échu + à échoir)':'Abonnement HT de la période (CG + CC + puissance)')+'</span><span class="v">'+fmt(abo)+'</span></div>'+
+      '<div><span class="k">'+(annual?'Par mois':(d.mode==='reprise'?'Sur '+d.eDays+' jours échus + '+d.fDays+' à échoir, moins reprise':'Sur '+d.fDays+' jours'))+'</span><span class="v sm">'+fmt(annual?abo/12:abo)+'</span></div>'+
+      '<div><span class="k">Total TTC de la facture (hors fourniture)</span><span class="v sm">'+fmt(r.ttc)+'</span></div>'+
+      '<div><span class="k">Coût moyen par kWh (acheminement et taxes, TTC)</span><span class="v sm">'+(r.kwh>0?(r.ttc/r.kwh*100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' c€':'—')+'</span></div>';
+    var w=r.warn.slice();
+    $('alert').innerHTML=w.length?w.map(function(y){return '<div class="warn">'+y+'</div>'}).join(''):'';
+    var showD=seg!=='C5', nc=showD?5:4;
+    var h='<tr><th>Option</th><th>Abonnement</th><th>Énergie</th>'+(showD?'<th>Dépass.'+(reacOn(d)?' + réactive':'')+'</th>':'')+'<th>CTA + accise</th><th>Total TTC</th></tr>';
+    allKeys.forEach(function(k){var y=res[k]; if(!y){h+='<tr class="na"><td>'+fl(seg,k)+'</td><td colspan="'+nc+'">Répartition par plage nécessaire</td></tr>';return;} h+='<tr'+(k===best?' class="best"':'')+'><td>'+fl(seg,k)+(baseMode&&!uniform(g.fta[k])?' <span class="chip">selon plages</span>':'')+'</td><td>'+fmt(y.fixe)+'</td><td>'+fmt(y.csv)+'</td>'+(showD?'<td>'+fmt(y.cmdps+y.reac)+'</td>':'')+'<td>'+fmt(y.cta+y.acc)+'</td><td>'+fmt(y.ttc)+'</td></tr>'});
+    $('cmp').innerHTML=h;
+    $('det').innerHTML=detailHtml(sel,ctr,x,r,baseMode); detShow();
+    ux(sel,best,res,r,d,ctr);
+    renderInv(r);
+    renderOpt();
+  }
+  var INVROWS=[['var','Soutirage variable (énergie)','csv'],['cc','Comptage','cc'],['cg','Gestion','cg'],['csf','Soutirage fixe (puissance)','csf'],['turpe','Total TURPE','turpe'],['cta','CTA','cta'],['acc','Accise','acc'],['tot','TURPE + CTA + accise','tot']];
+  function val(r,k){ if(k==='turpe') return r.cg+r.cc+r.csf+r.csv; if(k==='tot') return r.cg+r.cc+r.csf+r.csv+r.cta+r.acc; return r[k]; }
+  function invVal(id){var e=$('inv_'+id); return e?parseFloat(String(e.value).replace(',','.')):NaN}
+  function buildInv(){
+    var h='<tr><th>Ligne</th><th>Calculateur</th><th>Facture (HT)</th><th>Écart</th></tr>';
+    INVROWS.forEach(function(x){
+      var calcd=(x[0]==='turpe'||x[0]==='tot');
+      h+='<tr><td>'+x[1]+'</td><td id="c_'+x[0]+'"></td><td class="inv">'+(calcd?'<span id="inv_'+x[0]+'"></span>':'<input id="inv_'+x[0]+'" type="number" step="0.01" min="0">')+'</td><td id="d_'+x[0]+'"></td></tr>';
+    });
+    $('inv').innerHTML=h;
+    Array.prototype.forEach.call($('inv').querySelectorAll('input'),function(el){el.addEventListener('input',render)});
+  }
+  function renderInv(r){
+    var sv=invVal('var')||0, sc=invVal('cc')||0, sg=invVal('cg')||0, sf=invVal('csf')||0;
+    var any=['var','cc','cg','csf','cta','acc'].some(function(k){var e=$('inv_'+k); return e&&e.value!==''});
+    if(!any){ $('inv_turpe').textContent=''; $('inv_tot').textContent=''; INVROWS.forEach(function(x){$('c_'+x[0]).textContent=fmt(val(r,x[2])); $('d_'+x[0]).textContent='';}); return; }
+    var inv={turpe:sv+sc+sg+sf, tot:sv+sc+sg+sf+(invVal('cta')||0)+(invVal('acc')||0)};
+    $('inv_turpe').textContent=inv.turpe.toFixed(2); $('inv_tot').textContent=inv.tot.toFixed(2);
+    INVROWS.forEach(function(x){
+      var c=val(r,x[2]), f=(x[0]==='turpe'||x[0]==='tot')?inv[x[0]]:invVal(x[0]);
+      $('c_'+x[0]).textContent=fmt(c);
+      var ec=$('d_'+x[0]);
+      if(isNaN(f)||(f===0&&!$('inv_'+x[0]).value&&x[0]!=='turpe'&&x[0]!=='tot')){ec.textContent='';return}
+      var d=c-f; ec.textContent=(d>=0?'+':'')+d.toFixed(2)+' €'; ec.className=Math.abs(d)<=0.05?'ok':'ko';
+    });
+  }
+  function onMonth(){
+    var v=$('period').value; if(!/^\d{4}-\d{2}$/.test(v)) return;
+    var y=+v.slice(0,4), m=+v.slice(5,7);
+    $('pfrom').value=v+'-01'; $('pto').value=fd(Date.UTC(y,m,0));
+    syncDates(true); render();
+  }
+  function onDates(){ $('period').value=''; syncDates(true); render(); }
+  ['C5','C4','C2'].forEach(function(s){$('t-'+s).addEventListener('click',function(){seg=s;accKey=null;$('grille').value='auto';$('fmode').value=s==='C5'?'echoir':s==='C4'?'reprise':'echu';syncDates(true);['C5','C4','C2'].forEach(function(x){$('t-'+x).setAttribute('aria-pressed',x===s?'true':'false')});build();if($('o_pos')) setTc(s);Array.prototype.forEach.call($('inv').querySelectorAll('input'),function(e){e.value=''});render()})});
+  $('grille').addEventListener('change',function(){accKey=null;build()});
+  ['pfrom','pto'].forEach(function(i){$(i).addEventListener('input',onDates)});
+  ['ffrom','fto','rfrom','rto','esplit'].forEach(function(i){$(i).addEventListener('input',function(){syncDates(false);render()})});
+  $('ctr').addEventListener('change',render);
+  $('period').addEventListener('input',onMonth);
+  $('fmode').addEventListener('change',function(){syncDates(true);render()});
+  $('pmode').addEventListener('change',function(){render()});
+  /* ---------- Aides à la lecture ---------- */
+  var SEGLAB={C5:'C5 · BT ≤ 36 kVA',C4:'C4 · BT > 36 kVA',C2:'C2 · HTA'};
+  function ux(sel,best,res,r,d,ctr){
+    var v=$('verdict'); v.hidden=false;
+    if(sel===best){
+      var keys=Object.keys(res).filter(function(k){return res[k]&&k!==best}), nxt=null;
+      keys.forEach(function(k){ if(nxt===null||res[k].ttc<res[nxt].ttc) nxt=k; });
+      v.className='verdict';
+      v.innerHTML='<div class="ic">✓</div><div><div class="t">« '+fl(seg,sel)+' » est l\'option la moins chère sur cette période</div>'+
+        '<div class="s">Total TTC '+fmt(r.ttc)+(nxt?(res[nxt].ttc-r.ttc<0.005?' · « '+fl(seg,nxt)+' » revient au même prix avec ces consommations.':' · la suivante, « '+fl(seg,nxt)+' », coûte '+fmt(res[nxt].ttc-r.ttc)+' de plus.'):'.')+'</div></div>';
+    }else{
+      var gain=r.ttc-res[best].ttc;
+      v.className='verdict ko2';
+      v.innerHTML='<div class="ic">!</div><div><div class="t">« '+fl(seg,best)+' » serait moins chère de '+fmt(gain)+' sur cette période</div>'+
+        '<div class="s">Vous avez sélectionné « '+fl(seg,sel)+' » ('+fmt(r.ttc)+' TTC) ; « '+fl(seg,best)+' » donnerait '+fmt(res[best].ttc)+' TTC avec les mêmes consommations. <a href="#" id="usebest" style="color:inherit;font-weight:600">Passer à cette option</a></div></div>';
+      var ub=$('usebest'); if(ub) ub.onclick=function(e){e.preventDefault(); $('fta').value=best; render();};
+    }
+    var bg=$('big').children; if(bg.length>1&&bg[0].querySelector('.v').textContent===bg[1].querySelector('.v').textContent) $('big').removeChild(bg[1]);
+    var fm=$('fmode').value, fl2=fm==='echu'?'part fixe sur la même période':fm==='echoir'?'part fixe à échoir (payée d\'avance)':'part fixe : reprise + échu + à échoir';
+    $('ctx').innerHTML='<span>'+SEGLAB[seg]+'</span><span>'+(ctr==='CU'?'Contrat unique':'CARD')+'</span><span>'+fr(d.eFrom)+' → '+fr(d.eTo)+' ('+d.eDays+' j)</span><span>'+gridLabel(d.eFrom)+'</span><span>'+fl2+'</span>';
+  }
+  /* Onglets de la zone « Approfondir » */
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(b){ b.addEventListener('click',function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(o){ var on=o===b; o.setAttribute('aria-selected',on?'true':'false'); $('tab-'+o.dataset.tab).hidden=!on; });
+  }); });
+  $('fta').addEventListener('change',render);
+  $('accsel').addEventListener('change',function(){accKey=$('accsel').value; setAcc(); render()});
+  $('acc').addEventListener('input',function(){accKey='custom';$('accsel').value='custom';render()});
+  buildInv();
+  function resetAll(){
+    ['pfrom','pto','period','esplit','rfrom','rto','ffrom','fto','acc'].forEach(function(i){ $(i).value=''; });
+    $('ctr').value=''; $('grille').value='auto'; $('pmode').value='mois'; accKey=null; RAW={}; touched={};
+    state={C5:JSON.parse(JSON.stringify(SAMPLE.C5)),C4:JSON.parse(JSON.stringify(SAMPLE.C4)),C2:JSON.parse(JSON.stringify(SAMPLE.C2))};
+    state.C4.M=OPTDEF.C4.M.slice(); state.C2.M=OPTDEF.C2.M.slice(); state.C5.M=[0]; state.C5.dep=0; state.C5.phase='mono'; state.C5.vt=false;
+    Array.prototype.forEach.call($('inv').querySelectorAll('input'),function(e){e.value=''});
+    ['optin','optin5'].forEach(function(i){ $(i).innerHTML=''; });
+    $('fmode').value=seg==='C5'?'echoir':seg==='C4'?'reprise':'echu';
+    $('fta').value=''; builtSeg=null; lastT6=false;
+    syncDates(true); build();
+    window.scrollTo(0,0);
+  }
+  /* Année complète : 12 mois à partir de la date de début (01/08/2026 si elle est vide), part fixe sur la même période, affichage du coût par mois */
+  $('p-year').addEventListener('click',function(){
+    var a=$('pfrom').value, from=pd(a)!==null?a:'2026-08-01';
+    $('pfrom').value=from; $('pto').value=addDays(addMonths(from,12),-1); $('period').value='';
+    $('fmode').value='echu'; touched.pfrom=true; touched.pto=true;
+    syncDates(true); render();
+  });
+  $('p-reset').addEventListener('click',resetAll);
+  $('fmode').value='echoir'; syncDates(true); build();
+})();}
+</script>
+</body></html>
